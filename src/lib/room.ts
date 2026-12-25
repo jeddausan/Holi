@@ -1,11 +1,11 @@
 import { cardFor, isCardNumber } from './bingo'
-import { balance, BETS, purse, stake, START } from './coins'
+import { balance, BETS, purse, roundBet, START, USUAL } from './coins'
 import { nextPattern, winningCells } from './patterns'
 import type { Rand } from './random'
 
 // The rules of a live game. Only the phone that made the room runs them; the others are told the result.
 
-export type Player = { seat: number; name: string; card: number | null; online: boolean; marks: number[]; coins: number; bet: number; staked: number }
+export type Player = { seat: number; name: string; card: number | null; online: boolean; marks: number[]; coins: number; staked: number }
 export type Winner = { seat: number; name: string; card: number }
 export type Room = {
   code: string
@@ -18,6 +18,7 @@ export type Room = {
   asking: number | null // a seat that wants to be host
   players: Player[]
   winners: Winner[]
+  bet: number // the host's bet for each round
 }
 export type Action =
   | { type: 'choose'; card: number }
@@ -33,7 +34,7 @@ const cleanName = (name: string) => name.replace(/\s+/g, ' ').trim().slice(0, 20
 export function newRoom(code: string, name: string, rand: Rand = Math.random): Room {
   return {
     code, phase: 'lobby', round: 1, ...nextPattern([], '', rand), called: [], caller: OWNER, asking: null,
-    players: [{ seat: OWNER, name: cleanName(name) || 'Host', card: null, online: true, marks: [], ...purse() }], winners: [],
+    players: [{ seat: OWNER, name: cleanName(name) || 'Host', card: null, online: true, marks: [], ...purse() }], winners: [], bet: USUAL,
   }
 }
 
@@ -68,17 +69,18 @@ export function act(room: Room, seat: number, action: Action, rand: Rand = Math.
       if (room.players.some(p => p.seat !== seat && p.card === action.card)) return 'Someone else has that card. Choose another.'
       return { ...room, players: room.players.map(p => (p.seat === seat ? { ...p, card: action.card } : p)) }
     case 'bet':
-      if (room.phase !== 'lobby') return 'Bets are locked while a round is running.'
+      if (!host || room.phase !== 'lobby') return 'Only the host sets the bet, before a round.'
       if (!BETS.includes(action.amount)) return 'That is not a bet.'
-      if (action.amount > me.coins) return 'You do not have that many coins.'
-      return { ...room, players: room.players.map(p => (p.seat === seat ? { ...p, bet: action.amount } : p)) }
+      if (roundBet({ ...room, bet: action.amount }) !== action.amount) return 'Someone does not have that many coins.'
+      return { ...room, bet: action.amount }
     case 'start': {
       if (!host || room.phase !== 'lobby') return 'Only the host can start.'
       const waiting = room.players.filter(p => p.online && p.card === null)
       if (waiting.length) return `Still choosing a card: ${waiting.map(p => p.name).join(', ')}.`
       // Only phones that are here pay, and only those who paid can play the round.
+      const bet = roundBet(room)
       const players = room.players.map(p => {
-        const staked = p.online && p.card !== null ? stake(p) : 0
+        const staked = p.online && p.card !== null ? Math.min(bet, p.coins) : 0
         return { ...p, staked, coins: p.coins - staked }
       })
       return { ...room, players, phase: 'playing' }

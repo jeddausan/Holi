@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cardChoices, cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
-import { balance, BETS, potOf, prize, stake } from '../lib/coins'
+import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
 import { patternById, winningCells, type Pattern } from '../lib/patterns'
 import { OWNER, type Room } from '../lib/room'
 import { playDraw, SHAKE } from '../lib/sound'
@@ -213,6 +213,13 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
 
       {room.phase === 'lobby' && (
         <section className="card b-start">
+          <strong>Everyone bets {roundBet(room)} coins</strong>
+          {host && (
+            <div className="choices bets" role="group" aria-label="Bet for everyone">
+              {BETS.map(n => <button key={n} aria-pressed={roundBet(room) === n} disabled={roundBet({ ...room, bet: n }) !== n} onClick={() => game.send({ type: 'bet', amount: n })}>{n}</button>)}
+            </div>
+          )}
+          {roundBet(room) < room.bet && <span>The bet is lower this round because someone is short of coins.</span>}
           {host
             ? <button className="main" disabled={room.players.some(p => p.online && p.card === null)} onClick={() => game.send({ type: 'start' })}>Start the game</button>
             : <p>Waiting for {nameOf(room.caller)} to start.</p>}
@@ -267,10 +274,6 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
           <span>Your card {me.card}</span>
           <Grid card={card} lit={marks} toggle={room.phase === 'lobby' ? undefined : tap} />
           {room.phase === 'lobby' ? <>
-            <span>Your bet: {stake(me)} of {me.coins} coins</span>
-            <div className="choices bets" role="group" aria-label="Your bet">
-              {BETS.map(n => <button key={n} aria-pressed={stake(me) === n} disabled={n > me.coins} onClick={() => game.send({ type: 'bet', amount: n })}>{n}</button>)}
-            </div>
             <button onClick={() => { setChoices(cardChoices(3)); setPicking(true) }}>Change card</button>
           </> : <span>{me.staked
             ? 'Tap each number on your card after it is drawn. You win as soon as your taps make the pattern.'

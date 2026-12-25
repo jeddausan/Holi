@@ -5,12 +5,15 @@ export const START = 100
 export const BETS = [5, 10, 25, 50]
 export const USUAL = 10
 
-export const purse = () => ({ coins: START, bet: USUAL, staked: 0 })
+export const purse = () => ({ coins: START, staked: 0 })
 /** Fills in the coins of a game saved by an older version. */
-export const withCoins = (room: Room): Room => ({ ...room, players: room.players.map(p => ({ ...purse(), ...p })) })
+export const withCoins = (room: Room): Room => ({ ...room, bet: room.bet ?? USUAL, players: room.players.map(p => ({ ...purse(), ...p })) })
 
-/** What goes in this round: the chosen bet, or all that is left. */
-export const stake = (p: Player) => Math.min(p.bet, p.coins)
+/** What each player pays: the host's bet, lowered until everyone who is here can pay it. */
+export function roundBet(room: Room): number {
+  const most = Math.min(room.bet, ...room.players.filter(p => p.online).map(p => p.coins))
+  return BETS.filter(b => b <= most).at(-1) ?? BETS[0]
+}
 export const potOf = (room: Room) => room.players.reduce((sum, p) => sum + p.staked, 0)
 
 /** A winner's share. Odd coins go to whoever won first. */
