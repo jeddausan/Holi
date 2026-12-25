@@ -58,7 +58,7 @@ export const accent = (parts: Part[], letters: boolean): Part[] => parts.map(p =
 
 /** Filipino English, then Tagalog, then Indonesian or Malay, which pronounce vowels much the same way. */
 export function pickVoice<V extends { lang: string }>(voices: V[]): V | undefined {
-  for (const want of [/^en[-_]PH/i, /^(fil|tl)\b/i, /^(id|ms)\b/i]) {
+  for (const want of [/^en[-_]PH/i, /^(fil|tl)(?![a-z])/i, /^(id|ms)(?![a-z])/i]) {
     const found = voices.find(v => want.test(v.lang))
     if (found) return found
   }
