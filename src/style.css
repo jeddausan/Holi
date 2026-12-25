@@ -120,6 +120,10 @@ p.center { text-align: center; }
 .enter, .picks-wrap { display: flex; flex-direction: column; gap: 16px; }
 .bingo button.win { box-shadow: 0 0 0 3px var(--gold); }
 ul { list-style: none; padding: 0; }
+.bets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-self: stretch; }
+.pot { color: var(--pine); font-weight: 700; }
+.b-players .purse { display: flex; gap: 8px; align-items: baseline; }
+.b-players .purse b { color: var(--text); }
 li.away { opacity: .5; }
 .b-players li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .b-players li span { color: var(--text); font-size: 16px; }
