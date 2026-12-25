@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { cardChoices, cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
 import { patternById, winningCells, type Pattern } from '../lib/patterns'
 import { OWNER, type Room } from '../lib/room'
+import { playDraw, SHAKE } from '../lib/sound'
 import type { Saved } from '../lib/store'
 import { useAwake } from './hooks'
 import { Fireworks } from './Midnight'
@@ -114,7 +115,20 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   const [invite, setInvite] = useState(false)
   const [seen, setSeen] = useState('') // the winners already closed on this phone
   const [copied, setCopied] = useState('')
-  const last = room.called.at(-1)
+  // A new number stays hidden while the drum shakes, on every phone.
+  const [shown, setShown] = useState(room.called.length)
+  const rolling = room.called.length === shown + 1
+  const called = room.called.slice(0, shown)
+  const last = called.at(-1)
+  useEffect(() => {
+    if (room.called.length !== shown + 1) { setShown(room.called.length); return }
+    const id = setTimeout(() => setShown(room.called.length), SHAKE)
+    return () => clearTimeout(id)
+  }, [room.called.length])
+  const draw = () => {
+    if (saved.sounds) playDraw()
+    game.send({ type: 'draw' })
+  }
   const nameOf = (seat: number) => room.players.find(p => p.seat === seat)?.name ?? ''
 
   const card = me.card === null ? null : cardFor(room.code, me.card)
@@ -125,11 +139,11 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   const announce = room.phase === 'won' && seen !== winnersKey
 
   // Only the host's phone talks, so a room full of phones does not shout at once.
-  const spoken = useRef(room.called.length)
+  const spoken = useRef(shown)
   useEffect(() => {
-    if (host && saved.voice && room.called.length > spoken.current && last) say(`${letterFor(last)}. ${last}`)
-    spoken.current = room.called.length
-  }, [room.called.length])
+    if (host && saved.voice && shown === spoken.current + 1 && last) say(`${letterFor(last)}. ${last}`)
+    spoken.current = shown
+  }, [shown])
   useEffect(() => {
     if (host && saved.voice && room.winners.length) say(`Bingo! The winner is ${room.winners.at(-1)!.name}`)
   }, [room.winners.length])
@@ -174,15 +188,19 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
       {room.phase !== 'lobby' && (
         <section className="card center b-ball">
           <div aria-live="assertive">
-            <div className="ball" key={last}>{last ? <><small>{letterFor(last)}</small>{last}</> : '?'}</div>
+            {rolling ? <div className="ball rolling">?</div>
+              : <div className="ball" key={last}>{last ? <><small>{letterFor(last)}</small>{last}</> : '?'}</div>}
           </div>
           {host && room.phase === 'playing' && (
-            <button className="main" onClick={() => game.send({ type: 'draw' })} disabled={room.called.length === 75}>
-              {room.called.length === 75 ? 'All numbers drawn' : 'Draw next number'}
+            <button className="main" onClick={draw} disabled={rolling || room.called.length === 75}>
+              {rolling ? 'Shaking…' : room.called.length === 75 ? 'All numbers drawn' : 'Draw next number'}
             </button>
           )}
           {!host && !last && <span>Waiting for the host to draw.</span>}
-          <span>{room.called.length} of 75 drawn</span>
+          <span>{shown} of 75 drawn</span>
+          {host && <button aria-pressed={saved.sounds} onClick={() => { save({ sounds: !saved.sounds }); if (!saved.sounds) playDraw() }}>
+            Drum sound: {saved.sounds ? 'on' : 'off'}
+          </button>}
           {host && <button aria-pressed={saved.voice} onClick={() => { save({ voice: !saved.voice }); if (!saved.voice) say('Voice on') }}>
             Read numbers aloud: {saved.voice ? 'on' : 'off'}
           </button>}
@@ -259,7 +277,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
             <div key={l}>
               <b>{l}</b>
               {Array.from({ length: 15 }, (_, j) => i * 15 + j + 1).map(n =>
-                <i key={n} className={room.called.includes(n) ? 'on' : ''}>{n}</i>)}
+                <i key={n} className={called.includes(n) ? 'on' : ''}>{n}</i>)}
             </div>
           ))}
         </section>

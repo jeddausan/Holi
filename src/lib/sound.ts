@@ -1,0 +1,52 @@
+// The sound of a Bingo drum, made on the phone: no audio files.
+import type { Rand } from './random'
+
+/** How long the drum shakes before the ball comes out, in milliseconds. */
+export const SHAKE = 1300
+
+export type Hit = { at: number; pitch: number; loud: number }
+
+/** Balls knocking about: fast at first, then settling. Times are in seconds. */
+export function rattle(rand: Rand = Math.random): Hit[] {
+  const end = SHAKE / 1000 - 0.1
+  const hits: Hit[] = []
+  for (let at = 0; at < end; at += 0.012 + 0.04 * (at / end) + rand() * 0.012) {
+    hits.push({ at, pitch: 900 + rand() * 2200, loud: (0.35 + rand() * 0.65) * (1 - 0.5 * (at / end)) })
+  }
+  return hits
+}
+
+let audio: AudioContext | undefined
+
+/** Call from a tap: phones only allow sound that starts from one. */
+export function playDraw() {
+  try {
+    audio ??= new AudioContext()
+    void audio.resume()
+    const start = audio.currentTime + 0.01
+    // one short burst of noise, filtered differently for every knock
+    const noise = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.03), audio.sampleRate)
+    const data = noise.getChannelData(0)
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3
+    for (const hit of rattle()) {
+      const source = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain()
+      source.buffer = noise
+      filter.type = 'bandpass'
+      filter.frequency.value = hit.pitch
+      filter.Q.value = 6
+      gain.gain.value = hit.loud * 1.4
+      source.connect(filter).connect(gain).connect(audio.destination)
+      source.start(start + hit.at)
+    }
+    // the ball drops out
+    const at = start + SHAKE / 1000 - 0.08
+    const tone = audio.createOscillator(), gain = audio.createGain()
+    tone.frequency.setValueAtTime(420, at)
+    tone.frequency.exponentialRampToValueAtTime(880, at + 0.09)
+    gain.gain.setValueAtTime(0.5, at)
+    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.25)
+    tone.connect(gain).connect(audio.destination)
+    tone.start(at)
+    tone.stop(at + 0.26)
+  } catch { /* no sound on this phone: the game goes on */ }
+}
