@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { callParts, english, winParts } from '../src/lib/call'
+import { accent, callParts, english, pickVoice, winParts } from '../src/lib/call'
 import { seeded } from '../src/lib/random'
 
 test('numbers are said in English', () => {
@@ -23,4 +23,27 @@ test('the winner is announced by the same drunk caller', () => {
 })
 test('joint winners are all named', () => {
   expect(winParts(['Ben', 'Cara'], seeded('d')).map(p => p.text)).toContain('Ben at Cara!')
+})
+
+test('English numbers are respelled the Filipino way for voices that need it', () => {
+  const say = (n: number) => accent(callParts(n, seeded('e')), false).map(p => p.text)[2]
+  expect(say(45)).toBe('porti-payb...')
+  expect(say(12)).toBe('twelb...')
+  expect(say(73)).toBe('sebenti-tri...')
+  for (let n = 1; n <= 75; n++) expect(say(n), String(n)).not.toMatch(/f|v|th/)
+})
+test('a voice that is not English also needs the letter spelled out', () => {
+  const parts = callParts(50, seeded('f'))
+  expect(accent(parts, true)[1].text).toBe('dyi...')
+  expect(accent(parts, false)[1].text).toBe('G...')
+})
+test('names are never respelled', () => {
+  expect(accent(winParts(['Stefan'], seeded('g')), true).map(p => p.text)).toContain('Stefan!')
+})
+test('the voice closest to Filipino is chosen', () => {
+  const v = (...langs: string[]) => langs.map(lang => ({ lang }))
+  expect(pickVoice(v('en-US', 'fil-PH', 'en-PH'))?.lang).toBe('en-PH')
+  expect(pickVoice(v('en-US', 'id-ID', 'tl_PH'))?.lang).toBe('tl_PH')
+  expect(pickVoice(v('en-US', 'id-ID'))?.lang).toBe('id-ID')
+  expect(pickVoice(v('en-US', 'fr-FR'))).toBeUndefined()
 })

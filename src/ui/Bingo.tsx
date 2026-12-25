@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cardChoices, cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
-import { callParts, winParts, type Part } from '../lib/call'
+import { accent, callParts, pickVoice, winParts, type Part } from '../lib/call'
 import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
 import { patternById, winningCells, type Pattern } from '../lib/patterns'
 import { OWNER, type Room } from '../lib/room'
@@ -26,13 +26,13 @@ function say(text: string) {
 function perform(parts: Part[]) {
   if (!('speechSynthesis' in window)) return
   speechSynthesis.cancel()
-  const voices = speechSynthesis.getVoices()
-  // Filipino English first, then Tagalog: both read English words with the accent.
-  const voice = voices.find(v => /^en[-_]PH/i.test(v.lang)) ?? voices.find(v => /^(fil|tl)\b/i.test(v.lang))
+  const voice = pickVoice(speechSynthesis.getVoices())
+  // A Filipino English voice already has the accent; every other one gets it from the spelling.
+  if (!voice || !/^en[-_]PH/i.test(voice.lang)) parts = accent(parts, voice !== undefined)
   for (const part of parts) {
     const words = new SpeechSynthesisUtterance(part.text)
     if (voice) words.voice = voice
-    words.lang = voice?.lang ?? 'en-PH'
+    words.lang = voice?.lang ?? 'en-US'
     words.rate = part.rate
     words.pitch = part.pitch
     speechSynthesis.speak(words)

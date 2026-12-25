@@ -40,3 +40,26 @@ export function winParts(names: string[], rand: Rand = Math.random): Part[] {
     part('hik!', 0.9, 1.4),
   ]
 }
+
+// How the number words sound from a Filipino: p for f, b for v, t for th.
+const SAID: Record<string, string> = {
+  one: 'wan', two: 'tu', three: 'tri', four: 'por', five: 'payb', six: 'siks', seven: 'seben', eight: 'eyt', nine: 'nayn', ten: 'ten',
+  eleven: 'ileben', twelve: 'twelb', thirteen: 'tertin', fourteen: 'portin', fifteen: 'piptin', sixteen: 'sikstin', seventeen: 'sebentin',
+  eighteen: 'eytin', nineteen: 'nayntin', twenty: 'tweni', thirty: 'terti', forty: 'porti', fifty: 'pipti', sixty: 'siksti', seventy: 'sebenti',
+}
+const LETTER: Record<string, string> = { 'B...': 'bi...', 'I...': 'ay...', 'N...': 'en...', 'G...': 'dyi...', 'O...': 'ow...' }
+
+/** Spells the accent out. `letters` is for voices that would name B I N G O in another language. */
+export const accent = (parts: Part[], letters: boolean): Part[] => parts.map(p => ({
+  ...p,
+  // only whole number calls are respelled, so a player's name is left alone
+  text: (letters && LETTER[p.text]) || (/^[a-z-]+(\.\.\.|!)$/.test(p.text) ? p.text.replace(/[a-z]+/g, w => SAID[w] ?? w) : p.text),
+}))
+
+/** Filipino English, then Tagalog, then Indonesian or Malay, which pronounce vowels much the same way. */
+export function pickVoice<V extends { lang: string }>(voices: V[]): V | undefined {
+  for (const want of [/^en[-_]PH/i, /^(fil|tl)\b/i, /^(id|ms)\b/i]) {
+    const found = voices.find(v => want.test(v.lang))
+    if (found) return found
+  }
+}
