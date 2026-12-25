@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cardChoices, cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
+import { callText } from '../lib/call'
 import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
 import { patternById, winningCells, type Pattern } from '../lib/patterns'
 import { OWNER, type Room } from '../lib/room'
@@ -12,11 +13,13 @@ import type { Game } from './useRoom'
 
 type Props = { game: Game; saved: Saved; save: (part: Partial<Saved>) => void; invite?: string }
 
-function say(text: string) {
+function say(text: string, lang = 'en-US') {
   if (!('speechSynthesis' in window)) return
   speechSynthesis.cancel()
   const words = new SpeechSynthesisUtterance(text)
-  words.lang = 'en-US'
+  words.lang = lang
+  // Phones differ: ask for a Filipino voice by name if this one has it.
+  if (lang === 'fil-PH') words.voice = speechSynthesis.getVoices().find(v => /^(fil|tl)\b/i.test(v.lang)) ?? null
   words.rate = 0.9
   speechSynthesis.speak(words)
 }
@@ -59,6 +62,7 @@ function Grid({ card, lit, win, toggle }: { card: number[][]; lit: number[]; win
 
 export function Bingo({ game, saved, save, invite }: Props) {
   useAwake()
+  useEffect(() => { window.speechSynthesis?.getVoices() }, [])
   const { room, me, note } = game
   if (invite && invite !== game.code) return <Enter game={game} saved={saved} save={save} invite={invite} />
   if (!room || !me) {
@@ -142,7 +146,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   // Only the host's phone talks, so a room full of phones does not shout at once.
   const spoken = useRef(shown)
   useEffect(() => {
-    if (host && saved.voice && shown === spoken.current + 1 && last) say(`${letterFor(last)}. ${last}`)
+    if (host && saved.voice && shown === spoken.current + 1 && last) say(callText(last), 'fil-PH')
     spoken.current = shown
   }, [shown])
   useEffect(() => {
