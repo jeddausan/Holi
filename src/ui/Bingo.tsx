@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cardChoices, cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
-import { callParts } from '../lib/call'
+import { callParts, winParts, type Part } from '../lib/call'
 import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
 import { patternById, winningCells, type Pattern } from '../lib/patterns'
 import { OWNER, type Room } from '../lib/room'
@@ -22,14 +22,14 @@ function say(text: string) {
   speechSynthesis.speak(words)
 }
 
-/** The drawn number, in a Filipino accent if this phone has a voice for one. */
-function call(n: number) {
+/** Reads the pieces in a Filipino accent, if this phone has a voice for one. */
+function perform(parts: Part[]) {
   if (!('speechSynthesis' in window)) return
   speechSynthesis.cancel()
   const voices = speechSynthesis.getVoices()
   // Filipino English first, then Tagalog: both read English words with the accent.
   const voice = voices.find(v => /^en[-_]PH/i.test(v.lang)) ?? voices.find(v => /^(fil|tl)\b/i.test(v.lang))
-  for (const part of callParts(n)) {
+  for (const part of parts) {
     const words = new SpeechSynthesisUtterance(part.text)
     if (voice) words.voice = voice
     words.lang = voice?.lang ?? 'en-PH'
@@ -161,11 +161,11 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   // Only the host's phone talks, so a room full of phones does not shout at once.
   const spoken = useRef(shown)
   useEffect(() => {
-    if (host && saved.voice && shown === spoken.current + 1 && last) call(last)
+    if (host && saved.voice && shown === spoken.current + 1 && last) perform(callParts(last))
     spoken.current = shown
   }, [shown])
   useEffect(() => {
-    if (host && saved.voice && room.winners.length) say(`Bingo! The winner is ${room.winners.at(-1)!.name}`)
+    if (host && saved.voice && room.winners.length) perform(winParts(room.winners.map(w => w.name)))
   }, [room.winners.length])
   useEffect(() => { setPicking(false); setChoices(cardChoices(3)) }, [room.round])
 
