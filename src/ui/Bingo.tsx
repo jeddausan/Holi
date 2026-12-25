@@ -3,6 +3,7 @@ import { baseCode, cardChoices, cardFor, cleanCode, drawOrder, isCardNumber, has
 import { addWinner, type Saved } from '../lib/store'
 import { useAwake } from './hooks'
 import { Fireworks } from './Midnight'
+import { Qr } from './Qr'
 
 type Props = { saved: Saved; save: (part: Partial<Saved>) => void }
 
@@ -56,6 +57,7 @@ export function Host({ saved, save }: Props) {
   const [copied, setCopied] = useState('')
   const [name, setName] = useState('')
   const [announced, setAnnounced] = useState<string | null>(null)
+  const [qr, setQr] = useState(false)
   const { game, order, called, voice, winners } = saved
   const pattern = patternOf(game)
   const last = called.at(-1)
@@ -97,6 +99,7 @@ export function Host({ saved, save }: Props) {
       <section className="card center b-code">
         <span>Game code</span>
         <strong className="code">{game}</strong>
+        <button className="main" onClick={() => setQr(true)}>Show QR code to join</button>
         <button onClick={share}>Send link to players</button>
         <span>Any number of players can join. Each phone gets its own card.</span>
         {copied && <p role="status">{copied}</p>}
@@ -163,6 +166,14 @@ export function Host({ saved, save }: Props) {
         <button disabled={!join} onClick={() => { location.hash = `card/${join}` }}>Get my card</button>
       </section>
       <button className="b-new" onClick={start}>New game</button>
+      {qr && (
+        <div className="overlay stage" role="dialog" aria-modal="true" aria-label="QR code">
+          <span>Point your camera here to join</span>
+          <Qr text={link} />
+          <strong className="code">{game}</strong>
+          <button className="main" autoFocus onClick={() => setQr(false)}>Done</button>
+        </div>
+      )}
       {announced && (
         <div className="overlay stage" role="dialog" aria-modal="true" aria-label="Winner">
           <Fireworks />

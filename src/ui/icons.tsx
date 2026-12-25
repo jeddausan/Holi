@@ -5,6 +5,7 @@ const star = 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6
 const ICONS = {
   tree: <path d="M12 3l5 6h-2.5l4 5H15l4 4.5H5L9 14H5.5l4-5H7zM12 18.5V22" />,
   gift: <path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 6.5 6 7.5 4s4 0 4.500 3c.5-3 3.500-5 4.500-3S15 7 12 7z" />,
+  ticket: <path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4zM14 7v2M14 11v2M14 15v2" />,
   bingo: <><circle cx="12" cy="13" r="8" /><circle cx="12" cy="13" r="3.500" /><path d="M10 5V3h4v2" /></>,
   mask: <path d="M4 4h16v7a8 8 0 01-16 0zM8 9h2M14 9h2M8.500 13.500c2 2.500 5 2.500 7 0" />,
   fireworks: <path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.500 5.500l3.500 3.500M15 15l3.500 3.500M18.500 5.500L15 9M9 15l-3.500 3.500" />,

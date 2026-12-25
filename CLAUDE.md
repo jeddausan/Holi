@@ -16,4 +16,4 @@ Holi is its own project. It is not part of KLÉVO, and KLÉVO's design rules do 
 - Animation is ease-out, about 200 to 300ms.
 
 ## Not confirmed yet
-Real phones: the share button, keeping the screen awake, installing, and how smooth the snow is.
+Real phones: scanning the QR code with a camera, the spoken numbers, the share button, keeping the screen awake, installing, and how smooth the snow is.

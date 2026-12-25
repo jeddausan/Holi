@@ -11,6 +11,9 @@ Families and friends need something to do together while waiting for midnight, w
 - **Charades:** phone on the forehead, 60 seconds, tap for correct or skip.
 - **Raffle:** type names, draw, no name twice.
 - **Midnight:** full-screen countdown, fireworks, greeting.
+- **QR code:** the Bingo host shows it and players scan to join.
+- **Charades teams:** 2 to 4 teams, scores and turns.
+- **Gift exchange:** 3 or more names; each looks by passing the phone or from their own link. The link is scrambled, not encrypted.
 
 ## Rules
 Works offline once opened. English only. No accounts, server, ads or real-money betting. Original words and art. KLÉVO is not changed.

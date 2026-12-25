@@ -2,6 +2,7 @@ import { countdown } from '../lib/countdown'
 import { codeFromHash } from '../lib/bingo'
 import { Host, Player } from './Bingo'
 import { Charades } from './Charades'
+import { Gifts, Secret } from './Gifts'
 import { Icon, SantaHat, type IconName } from './icons'
 import { Snow } from './Snow'
 import { Midnight } from './Midnight'
@@ -12,7 +13,7 @@ export function App() {
   const [page, arg] = useHash()
   const [saved, save] = useSaved()
   const code = codeFromHash(arg ?? '')
-  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Your card', charades: 'Charades', raffle: 'Raffle', midnight: 'Midnight' }
+  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Your card', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', secret: 'Your name draw', midnight: 'Midnight' }
   const title = page === 'card' && !code ? undefined : titles[page]
   return (
     <>
@@ -26,7 +27,9 @@ export function App() {
       <main data-page={title ? page : 'home'}>
         {page === 'bingo' ? <Host saved={saved} save={save} />
           : page === 'card' && code ? <Player key={code} code={code} saved={saved} save={save} />
-          : page === 'charades' ? <Charades />
+          : page === 'charades' ? <Charades saved={saved} save={save} />
+          : page === 'gifts' ? <Gifts saved={saved} save={save} />
+          : page === 'secret' ? <Secret key={arg} code={arg ?? ''} />
           : page === 'raffle' ? <Raffle saved={saved} save={save} />
           : page === 'midnight' ? <Midnight />
           : <Home />}
@@ -58,7 +61,8 @@ function Home() {
       <nav>
         <Tile href="#bingo" icon="bingo" name="Bingo" about="This phone calls the numbers" />
         <Tile href="#charades" icon="mask" name="Charades" about="Guess the word on your forehead" />
-        <Tile href="#raffle" icon="gift" name="Raffle" about="Draw names, one at a time" />
+        <Tile href="#raffle" icon="ticket" name="Raffle" about="Draw names, one at a time" />
+        <Tile href="#gifts" icon="gift" name="Gift exchange" about="Secretly draw who gives to whom" />
       </nav>
       <p className="wish"><Icon name="tree" /> Merry Christmas and a happy New Year <Icon name="bell" /></p>
     </>
@@ -68,7 +72,7 @@ function Home() {
 function Tile({ href, icon, name, about }: { href: string; icon: IconName; name: string; about: string }) {
   return (
     <a className="card tile" href={href}>
-      <span className={icon === 'mask' ? 'badge' : 'badge red'}><Icon name={icon} /></span>
+      <span className={icon === 'mask' || icon === 'gift' ? 'badge' : 'badge red'}><Icon name={icon} /></span>
       <span><strong>{name}</strong><span>{about}</span></span>
       <i aria-hidden="true">›</i>
     </a>
