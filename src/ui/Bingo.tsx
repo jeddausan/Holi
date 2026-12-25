@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cardChoices, cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
-import { accent, callParts, pickVoice, winParts, type Part } from '../lib/call'
+import { accent, callLine, pickVoice, winLine } from '../lib/call'
 import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
 import { patternById, winningCells, type Pattern } from '../lib/patterns'
 import { OWNER, type Room } from '../lib/room'
@@ -22,21 +22,17 @@ function say(text: string) {
   speechSynthesis.speak(words)
 }
 
-/** Reads the pieces in a Filipino accent, if this phone has a voice for one. */
-function perform(parts: Part[]) {
+/** Reads one line in a Filipino accent, if this phone has a voice for one. */
+function announce(line: string) {
   if (!('speechSynthesis' in window)) return
   speechSynthesis.cancel()
   const voice = pickVoice(speechSynthesis.getVoices())
   // A Filipino English voice already has the accent; every other one gets it from the spelling.
-  if (!voice || !/^en[-_]PH/i.test(voice.lang)) parts = accent(parts, voice !== undefined)
-  for (const part of parts) {
-    const words = new SpeechSynthesisUtterance(part.text)
-    if (voice) words.voice = voice
-    words.lang = voice?.lang ?? 'en-US'
-    words.rate = part.rate
-    words.pitch = part.pitch
-    speechSynthesis.speak(words)
-  }
+  const words = new SpeechSynthesisUtterance(voice && /^en[-_]PH/i.test(voice.lang) ? line : accent(line, voice !== undefined))
+  if (voice) words.voice = voice
+  words.lang = voice?.lang ?? 'en-US'
+  words.rate = 0.9
+  speechSynthesis.speak(words)
 }
 
 /** A small picture and one sentence: what wins this round. */
@@ -156,16 +152,16 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   const tap = (n: number) => game.send({ type: 'mark', number: n })
 
   const winnersKey = room.winners.map(w => `${room.round}-${w.seat}`).join()
-  const announce = room.phase === 'won' && seen !== winnersKey
+  const showWinner = room.phase === 'won' && seen !== winnersKey
 
   // Only the host's phone talks, so a room full of phones does not shout at once.
   const spoken = useRef(shown)
   useEffect(() => {
-    if (host && saved.voice && shown === spoken.current + 1 && last) perform(callParts(last))
+    if (host && saved.voice && shown === spoken.current + 1 && last) announce(callLine(last))
     spoken.current = shown
   }, [shown])
   useEffect(() => {
-    if (host && saved.voice && room.winners.length) perform(winParts(room.winners.map(w => w.name)))
+    if (host && saved.voice && room.winners.length) announce(winLine(room.winners.map(w => w.name)))
   }, [room.winners.length])
   useEffect(() => { setPicking(false); setChoices(cardChoices(3)) }, [room.round])
 
@@ -322,7 +318,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
           <button className="main" autoFocus onClick={() => setInvite(false)}>Done</button>
         </div>
       )}
-      {announce && (
+      {showWinner && (
         <div className="overlay stage" role="dialog" aria-modal="true" aria-label="Winner">
           <Fireworks />
           <span>Bingo! {pattern.name}</span>
