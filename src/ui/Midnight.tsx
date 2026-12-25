@@ -33,7 +33,7 @@ export function Midnight() {
 const COLOURS = ['#c22f37', '#1f6b45', '#c8861b', '#2f5f9e', '#8d3f7e']
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; colour: string }
 
-function Fireworks() {
+export function Fireworks() {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current!

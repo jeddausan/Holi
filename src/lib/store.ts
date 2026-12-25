@@ -1,4 +1,4 @@
-import { cleanCode } from './bingo'
+import { cleanCode, isCardNumber } from './bingo'
 
 export const KEY = 'holi.v1'
 
@@ -11,9 +11,16 @@ export interface Saved {
   raffle: string
   drawn: string[]
   snow: boolean
+  voice: boolean // read the called numbers out loud
+  winners: Winner[] // this game only
 }
 
-export const fresh = (): Saved => ({ game: '', order: [], called: [], cards: {}, marks: {}, raffle: '', drawn: [], snow: true })
+export type Winner = { card: number; name: string }
+
+export const addWinner = (winners: readonly Winner[], card: number, name: string): Winner[] =>
+  [...winners.filter(w => w.card !== card), { card, name: name.trim().slice(0, 30) }]
+
+export const fresh = (): Saved => ({ game: '', order: [], called: [], cards: {}, marks: {}, raffle: '', drawn: [], snow: true, voice: true, winners: [] })
 
 const ball = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 75
 const balls = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter(ball))] : [])
@@ -34,6 +41,10 @@ export function load(storage: Pick<Storage, 'getItem'>): Saved {
       raffle: text(raw.raffle),
       drawn: Array.isArray(raw.drawn) ? raw.drawn.filter((n): n is string => typeof n === 'string') : [],
       snow: raw.snow !== false,
+      voice: raw.voice !== false,
+      winners: (Array.isArray(raw.winners) ? raw.winners : []).map(object)
+        .filter(w => isCardNumber(w.card as number))
+        .reduce<Winner[]>((all, w) => addWinner(all, w.card as number, text(w.name)), []),
     }
   } catch {
     return fresh()
