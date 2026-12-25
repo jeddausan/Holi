@@ -118,9 +118,8 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   const nameOf = (seat: number) => room.players.find(p => p.seat === seat)?.name ?? ''
 
   const card = me.card === null ? null : cardFor(room.code, me.card)
-  const markKey = `${room.code}-${room.round}-${me.card}`
-  const marks = saved.marks[markKey] ?? []
-  const toggle = (n: number) => save({ marks: { [markKey]: marks.includes(n) ? marks.filter(m => m !== n) : [...marks, n] } })
+  const marks = me.marks ?? []
+  const tap = (n: number) => game.send({ type: 'mark', number: n })
 
   const winnersKey = room.winners.map(w => `${room.round}-${w.seat}`).join()
   const announce = room.phase === 'won' && seen !== winnersKey
@@ -245,9 +244,9 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
       ) : card ? (
         <section className="card center b-mine">
           <span>Your card {me.card}</span>
-          <Grid card={card} lit={marks} toggle={room.phase === 'lobby' ? undefined : toggle} />
+          <Grid card={card} lit={marks} toggle={room.phase === 'lobby' ? undefined : tap} />
           {room.phase === 'lobby' ? <button onClick={() => { setChoices(cardChoices(3)); setPicking(true) }}>Change card</button> : <>
-            <span>{room.phase === 'playing' ? 'Holi checks your card after every draw. Tap numbers to follow along.' : 'This round is over.'}</span>
+            <span>Tap each number on your card after it is drawn. You win as soon as your taps make the pattern.</span>
           </>}
         </section>
       ) : (

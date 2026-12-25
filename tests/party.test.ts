@@ -31,9 +31,8 @@ test('shuffle keeps every word', () => {
 test('broken or blocked storage gives a fresh state', () => {
   const broken = { getItem: () => '{oops' }
   const blocked = { getItem: () => { throw new Error('blocked') } }
-  const wrong = { getItem: () => '{"raffle":5,"name":7,"marks":{"A-1-2":["x",3,3,99]}}' }
+  const wrong = { getItem: () => '{"raffle":5,"name":7}' }
   for (const s of [broken, blocked]) expect(load(s).drawn).toEqual([])
-  expect(load(wrong).marks['A-1-2']).toEqual([3])
   expect(load(wrong).raffle).toBe('')
   expect(load(wrong).name).toBe('')
 })

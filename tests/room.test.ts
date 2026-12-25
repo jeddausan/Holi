@@ -8,8 +8,14 @@ const must = (r: Room | string): Room => { if (typeof r === 'string') throw new 
 const three = () => ['Ben', 'Cara'].reduce((r, n) => must(addPlayer(r, n)), newRoom('STAR', 'Ana'))
 const ready = () => [1, 2, 3].reduce((r, s) => must(act(r, s, { type: 'choose', card: 10000 + s })), three())
 const playing = () => must(act(ready(), 1, { type: 'start' }))
-const untilWon = (r: Room) => { while (r.phase === 'playing') r = must(act(r, r.caller, { type: 'draw' })); return r }
-const wins = (r: Room, seat: number) => winningCells(cardFor(r.code, r.players[seat - 1].card!), r.called, r.pattern) !== null
+const untilWon = (r: Room) => tapAll(drawAll(r), 2)
+const cardNumbers = (r: Room, seat: number) => cardFor(r.code, r.players[seat - 1].card!).flat()
+const drawAll = (r: Room) => { while (r.called.length < 75) r = must(act(r, r.caller, { type: 'draw' })); return r }
+/** Taps every drawn number on one card, stopping when the round is won. */
+const tapAll = (r: Room, seat: number) => {
+  for (const n of cardNumbers(r, seat)) if (r.called.includes(n) && r.phase === 'playing') r = must(act(r, seat, { type: 'mark', number: n }))
+  return r
+}
 
 test('the game cannot start until every player has chosen a card', () => {
   const some = must(act(three(), 1, { type: 'choose', card: 10001 }))
@@ -23,30 +29,41 @@ test('two players cannot hold the same card', () => {
 test('no card can be chosen or changed once the game runs', () => {
   expect(typeof act(playing(), 2, { type: 'choose', card: 55555 })).toBe('string')
 })
-test('only the host draws, and no number twice', () => {
+test('only the host draws, every number once', () => {
   expect(typeof act(playing(), 2, { type: 'draw' })).toBe('string')
-  const r = untilWon(playing())
-  expect(new Set(r.called).size).toBe(r.called.length)
+  const r = drawAll(playing())
+  expect(new Set(r.called).size).toBe(75)
+  expect(typeof act(r, 1, { type: 'draw' })).toBe('string')
 })
-test('the round ends by itself on the draw that completes a card, for every pattern', () => {
+test('drawing alone wins nothing: players have to tap', () => {
+  const r = drawAll(playing())
+  expect(r.phase).toBe('playing')
+  expect(r.winners).toEqual([])
+})
+test('the round ends by itself on the tap that completes the pattern, for every pattern', () => {
   for (const pattern of PATTERNS) {
-    let r: Room = { ...playing(), pattern: pattern.id }
-    while (r.phase === 'playing') {
-      expect([1, 2, 3].some(s => wins(r, s)), pattern.id).toBe(false)
-      r = must(act(r, 1, { type: 'draw' }))
+    let r: Room = drawAll({ ...playing(), pattern: pattern.id })
+    for (const n of cardNumbers(r, 2).filter(x => x)) {
+      if (r.phase !== 'playing') break
+      expect(winningCells(cardFor(r.code, 10002), r.players[1].marks, pattern.id), pattern.id).toBeNull()
+      r = must(act(r, 2, { type: 'mark', number: n }))
     }
-    expect(r.winners.map(w => w.seat), pattern.id).toEqual([1, 2, 3].filter(s => wins(r, s)))
-    expect(r.winners.length, pattern.id).toBeGreaterThan(0)
-    expect(typeof act(r, 1, { type: 'draw' })).toBe('string')
+    expect(r.phase, pattern.id).toBe('won')
+    expect(r.winners, pattern.id).toEqual([{ seat: 2, name: 'Ben', card: 10002 }])
   }
 })
-test('two cards completed by the same number both win', () => {
-  const same = { ...playing(), players: playing().players.map(p => ({ ...p, card: 10001 })) }
-  expect(untilWon(same).winners.map(w => w.name)).toEqual(['Ana', 'Ben', 'Cara'])
+test('only a drawn number on your own card can be tapped', () => {
+  const r = must(act(playing(), 1, { type: 'draw' }))
+  const mine = cardNumbers(r, 2).filter(x => x)
+  expect(act(r, 2, { type: 'mark', number: mine.find(n => !r.called.includes(n))! })).toMatch(/not been drawn/)
+  const other = Array.from({ length: 75 }, (_, i) => i + 1).find(n => !mine.includes(n))!
+  expect(typeof act(drawAll(r), 2, { type: 'mark', number: other })).toBe('string')
 })
-test('a player whose phone dropped can still win', () => {
-  const r = untilWon(setOnline({ ...playing(), players: playing().players.map(p => ({ ...p, card: 10001 })) }, 3, false))
-  expect(r.winners).toHaveLength(3)
+test('a second player who completes it on the same numbers wins too', () => {
+  const won = untilWon(playing())
+  let r = won
+  for (const n of cardNumbers(r, 3)) if (n && r.winners.length === 1) r = must(act(r, 3, { type: 'mark', number: n }))
+  expect(r.winners.map(w => w.name)).toEqual(['Ben', 'Cara'])
 })
 test('a player asks to be host and the host decides', () => {
   const asked = must(act(three(), 2, { type: 'ask' }))
@@ -77,10 +94,12 @@ test('the next round has a new pattern, no numbers and no winners', () => {
   expect(PATTERNS.map(p => p.id)).toContain(next.pattern)
   expect(next.players[1].card).toBe(10002)
   expect(typeof act(playing(), 1, { type: 'next' })).toBe('string')
+  expect(next.players.every(p => p.marks.length === 0)).toBe(true)
   expect(cardFor('STAR', 10002)).toHaveLength(5)
 })
 test('messages from other phones are checked', () => {
   expect(readAction({ type: 'choose', card: 12345 })).toEqual({ type: 'choose', card: 12345 })
+  expect(readAction({ type: 'mark', number: 7 })).toEqual({ type: 'mark', number: 7 })
   expect(readAction({ type: 'answer', accept: true })).toEqual({ type: 'answer', accept: true })
   for (const bad of [null, 'start', { type: 'boom' }, { type: 'claim' }, { type: 'choose', card: '1' }, { type: 'answer' }]) expect(readAction(bad)).toBe(null)
 })
