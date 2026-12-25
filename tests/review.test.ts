@@ -12,9 +12,9 @@ const memory = () => {
 test('an older tab does not erase what a newer tab saved', () => {
   const store = memory()
   const old = fresh()
-  update(store, fresh(), { cards: { STAR: 51234 } })
+  update(store, fresh(), { name: 'Ana' })
   const after = update(store, old, { raffle: 'Ana' })
-  expect(after.cards).toEqual({ STAR: 51234 })
+  expect(after.name).toBe('Ana')
   expect(JSON.parse(store.getItem(KEY)!).raffle).toBe('Ana')
 })
 test('blocked storage keeps the game going in memory', () => {

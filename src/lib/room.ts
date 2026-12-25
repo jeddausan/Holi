@@ -1,0 +1,107 @@
+import { cardFor, isCardNumber } from './bingo'
+import { nextPattern, patternById, winningCells } from './patterns'
+import type { Rand } from './random'
+
+// The rules of a live game. Only the phone that made the room runs them; the others are told the result.
+
+export type Player = { seat: number; name: string; card: number | null; online: boolean }
+export type Winner = { seat: number; name: string; card: number }
+export type Room = {
+  code: string
+  phase: 'lobby' | 'playing' | 'won'
+  round: number
+  pattern: string
+  bag: string[]
+  called: number[]
+  caller: number // the seat that is host now
+  asking: number | null // a seat that wants to be host
+  players: Player[]
+  winners: Winner[]
+}
+export type Action =
+  | { type: 'choose'; card: number }
+  | { type: 'start' } | { type: 'draw' } | { type: 'claim' } | { type: 'next' } | { type: 'ask' }
+  | { type: 'answer'; accept: boolean }
+
+export const OWNER = 1
+export const MOST_PLAYERS = 40
+const cleanName = (name: string) => name.replace(/\s+/g, ' ').trim().slice(0, 20)
+
+export function newRoom(code: string, name: string, rand: Rand = Math.random): Room {
+  return {
+    code, phase: 'lobby', round: 1, ...nextPattern([], '', rand), called: [], caller: OWNER, asking: null,
+    players: [{ seat: OWNER, name: cleanName(name) || 'Host', card: null, online: true }], winners: [],
+  }
+}
+
+export function addPlayer(room: Room, name: string): Room | string {
+  if (room.players.length >= MOST_PLAYERS) return 'This game is full.'
+  const seat = room.players.length + 1
+  return { ...room, players: [...room.players, { seat, name: cleanName(name) || `Player ${seat}`, card: null, online: true }] }
+}
+
+export function setOnline(room: Room, seat: number, online: boolean): Room {
+  return {
+    ...room,
+    players: room.players.map(p => (p.seat === seat ? { ...p, online } : p)),
+    asking: !online && room.asking === seat ? null : room.asking,
+  }
+}
+
+/** Gives the draw back to the room phone if the host is still away. */
+export const reclaimHost = (room: Room): Room =>
+  room.players.find(p => p.seat === room.caller)?.online ? room : { ...room, caller: OWNER }
+
+/** The room after one player's action, or why it is refused. */
+export function act(room: Room, seat: number, action: Action, rand: Rand = Math.random): Room | string {
+  const me = room.players.find(p => p.seat === seat)
+  if (!me) return 'You are not in this game.'
+  const host = seat === room.caller
+
+  switch (action.type) {
+    case 'choose':
+      if (room.phase !== 'lobby') return 'Cards are locked while a round is running.'
+      if (!isCardNumber(action.card)) return 'That is not a card.'
+      if (room.players.some(p => p.seat !== seat && p.card === action.card)) return 'Someone else has that card. Choose another.'
+      return { ...room, players: room.players.map(p => (p.seat === seat ? { ...p, card: action.card } : p)) }
+    case 'start': {
+      if (!host || room.phase !== 'lobby') return 'Only the host can start.'
+      const waiting = room.players.filter(p => p.online && p.card === null)
+      if (waiting.length) return `Still choosing a card: ${waiting.map(p => p.name).join(', ')}.`
+      return { ...room, phase: 'playing' }
+    }
+    case 'draw': {
+      if (!host || room.phase !== 'playing') return 'Only the host can draw, during a round.'
+      const left = Array.from({ length: 75 }, (_, i) => i + 1).filter(n => !room.called.includes(n))
+      if (!left.length) return 'All numbers have been drawn.'
+      return { ...room, called: [...room.called, left[Math.floor(rand() * left.length)]] }
+    }
+    case 'claim': {
+      if (room.phase === 'lobby') return 'The round has not started.'
+      if (me.card === null) return 'You join in the next round.'
+      if (room.winners.some(w => w.seat === seat)) return 'You already won this round.'
+      if (!winningCells(cardFor(room.code, me.card), room.called, room.pattern))
+        return `Not yet. You need: ${patternById(room.pattern)!.name.toLowerCase()}.`
+      return { ...room, phase: 'won', winners: [...room.winners, { seat, name: me.name, card: me.card }] }
+    }
+    case 'next':
+      if (!host || (room.phase !== 'won' && room.called.length < 75)) return 'Only the host can start the next round, after a winner.'
+      return { ...room, ...nextPattern(room.bag, room.pattern, rand), phase: 'lobby', round: room.round + 1, called: [], winners: [] }
+    case 'ask':
+      if (host) return 'You are the host.'
+      if (room.asking !== null) return 'Someone else is already asking.'
+      return { ...room, asking: seat }
+    case 'answer':
+      if (!host || room.asking === null) return 'There is no request to answer.'
+      return { ...room, caller: action.accept ? room.asking : room.caller, asking: null }
+  }
+}
+
+export function readAction(raw: unknown): Action | null {
+  if (!raw || typeof raw !== 'object') return null
+  const a = raw as Record<string, unknown>
+  if (a.type === 'start' || a.type === 'draw' || a.type === 'claim' || a.type === 'next' || a.type === 'ask') return { type: a.type }
+  if (a.type === 'choose' && typeof a.card === 'number') return { type: 'choose', card: a.card }
+  if (a.type === 'answer' && typeof a.accept === 'boolean') return { type: 'answer', accept: a.accept }
+  return null
+}

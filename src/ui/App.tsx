@@ -1,6 +1,7 @@
 import { countdown } from '../lib/countdown'
 import { codeFromHash } from '../lib/bingo'
-import { Host, Player } from './Bingo'
+import { Bingo } from './Bingo'
+import { useRoom } from './useRoom'
 import { Charades } from './Charades'
 import { Gifts, Secret } from './Gifts'
 import { Icon, SantaHat, type IconName } from './icons'
@@ -12,8 +13,9 @@ import { useHash, useNow, useSaved } from './hooks'
 export function App() {
   const [page, arg] = useHash()
   const [saved, save] = useSaved()
+  const game = useRoom() // here, so the connection stays while other screens are open
   const code = codeFromHash(arg ?? '')
-  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Your card', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', secret: 'Your name draw', midnight: 'Midnight' }
+  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', secret: 'Your name draw', midnight: 'Midnight' }
   const title = page === 'card' && !code ? undefined : titles[page]
   return (
     <>
@@ -25,8 +27,8 @@ export function App() {
           onClick={() => save({ snow: !saved.snow })}><Icon name="snowflake" /></button>
       </header>
       <main data-page={title ? page : 'home'}>
-        {page === 'bingo' ? <Host saved={saved} save={save} />
-          : page === 'card' && code ? <Player key={code} code={code} saved={saved} save={save} />
+        {page === 'bingo' ? <Bingo game={game} saved={saved} save={save} />
+          : page === 'card' && code ? <Bingo game={game} saved={saved} save={save} invite={code} />
           : page === 'charades' ? <Charades saved={saved} save={save} />
           : page === 'gifts' ? <Gifts saved={saved} save={save} />
           : page === 'secret' ? <Secret key={arg} code={arg ?? ''} />
@@ -59,7 +61,7 @@ function Home() {
       </a>
       <h2>Party games</h2>
       <nav>
-        <Tile href="#bingo" icon="bingo" name="Bingo" about="This phone calls the numbers" />
+        <Tile href="#bingo" icon="bingo" name="Bingo" about="Live on everyone's phone" />
         <Tile href="#charades" icon="mask" name="Charades" about="Guess the word on your forehead" />
         <Tile href="#raffle" icon="ticket" name="Raffle" about="Draw names, one at a time" />
         <Tile href="#gifts" icon="gift" name="Gift exchange" about="Secretly draw who gives to whom" />

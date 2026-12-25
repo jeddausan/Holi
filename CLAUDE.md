@@ -5,7 +5,9 @@ Holi is its own project. It is not part of KLÉVO, and KLÉVO's design rules do 
 
 - Live: https://jeddausan.github.io/Holi/ . A push to `main` tests, builds and publishes (`.github/workflows/pages.yml`).
 - Before pushing: `npm test` and `npm run build`. Raise `version` in `package.json` with each release.
-- React, TypeScript, Vite, vitest. No server, no accounts, works offline. English only.
+- React, TypeScript, Vite, vitest. No own server or accounts. English only.
+- Works offline, except live Bingo (PeerJS public service). Rules are pure code in `src/lib/room.ts` and `patterns.ts`, connection in `src/lib/net.ts`. The room's phone is the only one that changes the game; check everything other phones send.
+- To test several phones: run a `PeerServer` from the `peer` package and build with `VITE_PEER_SERVER=localhost:9000`.
 
 ## Design (Jed's choice)
 - Cream page, holly red for actions, pine green second, gold for small details. Tokens are at the top of `src/style.css`; `tests/design.test.ts` checks text contrast.
@@ -16,4 +18,4 @@ Holi is its own project. It is not part of KLÉVO, and KLÉVO's design rules do 
 - Animation is ease-out, about 200 to 300ms.
 
 ## Not confirmed yet
-Real phones: scanning the QR code with a camera, the spoken numbers, the share button, keeping the screen awake, installing, and how smooth the snow is.
+Live Bingo through the real pairing service and over mobile data: tested only with a local pairing server. Real phones: scanning the QR code with a camera, the spoken numbers, the share button, keeping the screen awake, installing, and how smooth the snow is.
