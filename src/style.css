@@ -118,7 +118,6 @@ p.center { text-align: center; }
 .giver strong { flex: 1 1 100%; }
 .giver button { flex: 1; padding: 8px; font-size: 14px; }
 .enter, .picks-wrap { display: flex; flex-direction: column; gap: 16px; }
-.card .bingo button.claim, .claim { font-size: 20px; min-width: 200px; }
 .bingo button.win { box-shadow: 0 0 0 3px var(--gold); }
 ul { list-style: none; padding: 0; }
 li.away { opacity: .5; }

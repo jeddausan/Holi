@@ -7,7 +7,7 @@ Families and friends need something to do together while waiting for midnight, w
 
 ## What it does
 - **Home:** countdown to New Year; Bingo, Charades, Raffle.
-- **Bingo (75 balls), live:** players join by QR code, link or code and choose one of 3 random cards; the host can only start when everyone has one. Everyone plays, the host too. A player can ask to be host. Each round draws one of 20 patterns, none repeating until all were played. A BINGO claim is checked against the drawn numbers and the winner shows on every phone.
+- **Bingo (75 balls), live:** players join by QR code, link or code and choose one of 3 random cards; the host can only start when everyone has one. Everyone plays, the host too. A player can ask to be host. Each round draws one of 20 patterns, none repeating until all were played. Every card is checked after each draw; a match ends the round by itself and the winner shows on every phone.
 - **How the phones connect:** PeerJS's free public service introduces them, then they talk directly. The phone that made the game keeps it and checks every claim, so it must stay open. Changed by Jed on 25 December 2026: Bingo now needs internet (before, it used offline cards made from a code).
 - **Charades:** phone on the forehead, 60 seconds, tap for correct or skip.
 - **Raffle:** type names, draw, no name twice.

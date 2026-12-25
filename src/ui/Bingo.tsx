@@ -187,7 +187,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
           {host && <button aria-pressed={saved.voice} onClick={() => { save({ voice: !saved.voice }); if (!saved.voice) say('Voice on') }}>
             Read numbers aloud: {saved.voice ? 'on' : 'off'}
           </button>}
-          {host && (room.phase === 'won' || room.called.length === 75) &&
+          {host && room.phase === 'won' &&
             <button className="main" onClick={() => game.send({ type: 'next' })}>Next round</button>}
         </section>
       )}
@@ -247,9 +247,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
           <span>Your card {me.card}</span>
           <Grid card={card} lit={marks} toggle={room.phase === 'lobby' ? undefined : toggle} />
           {room.phase === 'lobby' ? <button onClick={() => { setChoices(cardChoices(3)); setPicking(true) }}>Change card</button> : <>
-            <button className="main claim" disabled={room.winners.some(w => w.seat === me.seat)}
-              onClick={() => game.send({ type: 'claim' })}>BINGO!</button>
-            <span>Tap each drawn number, then press BINGO when you have the pattern.</span>
+            <span>{room.phase === 'playing' ? 'Holi checks your card after every draw. Tap numbers to follow along.' : 'This round is over.'}</span>
           </>}
         </section>
       ) : (
