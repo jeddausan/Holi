@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DataConnection } from 'peerjs'
-import { cleanCode } from '../lib/bingo'
-import { withCoins } from '../lib/coins'
+import { cardChoices, cleanCode } from '../lib/bingo'
 import { joinHub, openHub, type Link } from '../lib/net'
-import { act, addPlayer, newRoom, OWNER, readAction, reclaimHost, setOnline, type Action, type Room } from '../lib/room'
+import { act, addPlayer, newRoom, OWNER, readAction, reclaimHost, setOnline, withPoints, type Action, type Room } from '../lib/room'
 
 const SESSION = 'holi.room'
 const HALF_DAY = 12 * 3600_000
@@ -26,9 +25,25 @@ const write = (s: Session | null) => {
 const newKey = () => crypto.randomUUID()
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('')
 
-export type Game = ReturnType<typeof useRoom>
+/** What the screens need from a live game, however the phones are connected. */
+export type Game = {
+  room: Room | null
+  seat: number
+  me: Room['players'][number] | null
+  code: string
+  status: 'idle' | 'connecting' | 'on' | 'lost'
+  note: string
+  hosted: boolean // this phone is running the game for everyone
+  offers: number[] // the cards to choose from
+  offer: () => void
+  create: (name: string) => void
+  join: (code: string, name: string) => void
+  leave: () => void
+  send: (action: Action) => void
+}
 
-export function useRoom() {
+export function useRoom(): Game {
+  const [offers, setOffers] = useState<number[]>([])
   const [room, setRoom] = useState<Room | null>(null)
   const [seat, setSeat] = useState(0)
   const [status, setStatus] = useState<'idle' | 'connecting' | 'on' | 'lost'>('idle')
@@ -98,7 +113,7 @@ export function useRoom() {
     const mine = turn.current
     session.current = s
     write(s)
-    s.hub!.room = withCoins(s.hub!.room)
+    s.hub!.room = withPoints(s.hub!.room)
     setSeat(OWNER); setRoom(s.hub!.room); setStatus('connecting'); setNote('')
     for (;;) {
       try {
@@ -172,7 +187,9 @@ export function useRoom() {
   }, [])
 
   return {
-    room, seat, status, note,
+    room, seat, status, note, offers,
+    hosted: !!session.current?.hub,
+    offer: () => setOffers(cardChoices(3)),
     me: room?.players.find(p => p.seat === seat) ?? null,
     code: session.current?.code ?? '',
     create: (name: string) => {

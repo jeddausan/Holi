@@ -50,3 +50,6 @@ test('phones on real connections stay in step, and reconnect', async () => {
 test('a page on another website cannot connect', async () => {
   expect(await dial('https://evil.example').open).toBe(false)
 })
+test('the host can check the server is up', async () => {
+  expect(await (await fetch(`http://127.0.0.1:${server.port}/`)).text()).toMatch(/Holi/)
+})

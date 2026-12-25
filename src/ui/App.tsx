@@ -2,6 +2,7 @@ import { countdown } from '../lib/countdown'
 import { codeFromHash } from '../lib/bingo'
 import { Bingo } from './Bingo'
 import { useRoom } from './useRoom'
+import { SERVER, useServerRoom } from './useServerRoom'
 import { Charades } from './Charades'
 import { Gifts, Secret } from './Gifts'
 import { Icon, SantaHat, type IconName } from './icons'
@@ -10,10 +11,13 @@ import { Midnight } from './Midnight'
 import { Raffle } from './Raffle'
 import { useHash, useNow, useSaved } from './hooks'
 
+// Set when the app is built: with a game server, use it; without, the phones connect to each other.
+const useGame = SERVER ? useServerRoom : useRoom
+
 export function App() {
   const [page, arg] = useHash()
   const [saved, save] = useSaved()
-  const game = useRoom() // here, so the connection stays while other screens are open
+  const game = useGame() // here, so the connection stays while other screens are open
   const code = codeFromHash(arg ?? '')
   const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', secret: 'Your name draw', midnight: 'Midnight' }
   const title = page === 'card' && !code ? undefined : titles[page]
@@ -67,6 +71,7 @@ function Home() {
         <Tile href="#gifts" icon="gift" name="Gift exchange" about="Secretly draw who gives to whom" />
       </nav>
       <p className="wish"><Icon name="tree" /> Merry Christmas and a happy New Year <Icon name="bell" /></p>
+      <p className="version">Version {__VERSION__}</p>
     </>
   )
 }

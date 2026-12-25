@@ -5,7 +5,7 @@ Only live Bingo is multiplayer. The player's phone that creates a game keeps it 
 
 | Finding | Risk | With the server |
 |---|---|---|
-| The room, with coins, drawn numbers and winners, sits in that phone's localStorage | Its owner can edit any result | The server holds it |
+| The room, with scores, drawn numbers and winners, sits in that phone's localStorage | Its owner can edit any result | The server holds it |
 | Numbers are drawn with `Math.random` on a phone | The draw can be chosen | Server draws with secure randomness |
 | Players accept whatever state that phone sends | Nothing can be checked | Phones only send requests |
 | A player's key is chosen by the phone and seen by the room phone | It could be reused to act as them | Server issues a random token, sent only to its owner |
@@ -25,10 +25,11 @@ Raffle, gift draw, charades and the countdown run on one phone and are not compe
 - The game has no money, payment or account code and no connection to any. Points cannot be bought, sent or redeemed. Anything financial is out of scope.
 
 ## Steps
-1. **Done:** server engine, sessions, limits, tests (`tests/server.test.ts`, `tests/socket.test.ts`). The live app is unchanged.
-2. Choose a host and publish the server (`npm run server`, settings `PORT` and `ORIGINS`).
-3. Switch `useRoom.ts` to the server; remove `net.ts` and PeerJS; browser test with several phones.
-4. Keep rooms after a server restart, if the host needs it.
+1. Done: server engine, sessions, limits, tests.
+2. Done: the app uses the server when built with `VITE_GAME_SERVER` (`src/ui/useServerRoom.ts`); without it, phones connect directly as before.
+3. **Waiting:** create the server on Render: open https://render.com/deploy?repo=https://github.com/jeddausan/holi and apply `render.yaml`.
+4. Put `VITE_GAME_SERVER=wss://<name>.onrender.com` in `.env.production`, publish, test on real phones.
+5. Then remove `useRoom.ts`'s direct connection, `net.ts` and PeerJS.
 
 ## Not covered yet
 - Rooms are in memory: a restart ends every game.
@@ -36,6 +37,6 @@ Raffle, gift draw, charades and the countdown run on one phone and are not compe
 - Names are not verified: anyone with the code can join under any name.
 - The server cannot tell a person from a script playing their own seat.
 
-## Open choices
-- Host.
-- Coins today are staked each round (a pot). Change to points that are only awarded to winners?
+## Decided
+- Host: Render (`render.yaml`).
+- Points are only awarded to winners; nothing is staked.

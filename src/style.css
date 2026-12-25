@@ -222,3 +222,5 @@ li.away { opacity: .5; }
 @media (min-width: 900px) and (min-height: 560px) and (hover: hover) {
   a.tile:hover, button.tile:hover { transform: translateY(-4px); }
 }
+
+.version { text-align: center; color: var(--muted); font-size: 12px; }

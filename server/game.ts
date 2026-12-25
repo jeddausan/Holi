@@ -4,7 +4,7 @@ import { cardChoices, cleanCode } from '../src/lib/bingo'
 import { act, addPlayer, newRoom, readAction, setOnline, type Action, type Room } from '../src/lib/room'
 import type { Rand } from '../src/lib/random'
 
-export type Phone = { send: (message: object) => void; drop: () => void }
+export type Phone = { send: (message: object) => void; drop: (replaced?: boolean) => void }
 
 const LARGEST = 2000 // characters in one message
 const PER_SECOND = 40 // messages from one phone
@@ -75,7 +75,7 @@ export function createGame({ rand = secure, now = Date.now }: { rand?: Rand; now
       mine = { table, seat, token }
       const before = table.phones.get(seat)
       table.phones.set(seat, phone)
-      before?.drop()
+      before?.drop(true)
       phone.send({ t: 'welcome', token, code: table.room.code, seat })
       publish(table, setOnline(table.room, seat, true))
       watchHost(table)
