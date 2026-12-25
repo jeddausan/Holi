@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cardChoices, cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
-import { callText } from '../lib/call'
+import { callParts } from '../lib/call'
 import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
 import { patternById, winningCells, type Pattern } from '../lib/patterns'
 import { OWNER, type Room } from '../lib/room'
@@ -13,15 +13,30 @@ import type { Game } from './useRoom'
 
 type Props = { game: Game; saved: Saved; save: (part: Partial<Saved>) => void; invite?: string }
 
-function say(text: string, lang = 'en-US') {
+function say(text: string) {
   if (!('speechSynthesis' in window)) return
   speechSynthesis.cancel()
   const words = new SpeechSynthesisUtterance(text)
-  words.lang = lang
-  // Phones differ: ask for a Filipino voice by name if this one has it.
-  if (lang === 'fil-PH') words.voice = speechSynthesis.getVoices().find(v => /^(fil|tl)\b/i.test(v.lang)) ?? null
+  words.lang = 'en-US'
   words.rate = 0.9
   speechSynthesis.speak(words)
+}
+
+/** The drawn number, in a Filipino accent if this phone has a voice for one. */
+function call(n: number) {
+  if (!('speechSynthesis' in window)) return
+  speechSynthesis.cancel()
+  const voices = speechSynthesis.getVoices()
+  // Filipino English first, then Tagalog: both read English words with the accent.
+  const voice = voices.find(v => /^en[-_]PH/i.test(v.lang)) ?? voices.find(v => /^(fil|tl)\b/i.test(v.lang))
+  for (const part of callParts(n)) {
+    const words = new SpeechSynthesisUtterance(part.text)
+    if (voice) words.voice = voice
+    words.lang = voice?.lang ?? 'en-PH'
+    words.rate = part.rate
+    words.pitch = part.pitch
+    speechSynthesis.speak(words)
+  }
 }
 
 /** A small picture and one sentence: what wins this round. */
@@ -146,7 +161,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   // Only the host's phone talks, so a room full of phones does not shout at once.
   const spoken = useRef(shown)
   useEffect(() => {
-    if (host && saved.voice && shown === spoken.current + 1 && last) say(callText(last), 'fil-PH')
+    if (host && saved.voice && shown === spoken.current + 1 && last) call(last)
     spoken.current = shown
   }, [shown])
   useEffect(() => {

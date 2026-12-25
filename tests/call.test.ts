@@ -1,17 +1,17 @@
 import { expect, test } from 'vitest'
-import { callText, tagalog } from '../src/lib/call'
+import { callParts, english } from '../src/lib/call'
+import { seeded } from '../src/lib/random'
 
-test('numbers are said in Tagalog', () => {
-  const said: [number, string][] = [[1, 'isa'], [4, 'apat'], [10, 'sampu'], [11, 'labing-isa'], [12, 'labindalawa'], [17, 'labimpito'], [19, 'labinsiyam'],
-    [20, 'dalawampu'], [21, "dalawampu't isa"], [30, 'tatlumpu'], [46, "apatnapu't anim"], [50, 'limampu'], [68, "animnapu't walo"], [70, 'pitumpu'], [75, "pitumpu't lima"]]
-  for (const [n, words] of said) expect(tagalog(n), String(n)).toBe(words)
+test('numbers are said in English', () => {
+  const said: [number, string][] = [[1, 'one'], [10, 'ten'], [13, 'thirteen'], [20, 'twenty'], [21, 'twenty-one'], [48, 'forty-eight'], [60, 'sixty'], [75, 'seventy-five']]
+  for (const [n, words] of said) expect(english(n), String(n)).toBe(words)
+  expect(new Set(Array.from({ length: 75 }, (_, i) => english(i + 1))).size).toBe(75)
 })
-test('every Bingo number has its own words', () => {
-  const all = Array.from({ length: 75 }, (_, i) => tagalog(i + 1))
-  expect(all.every(w => /^[a-z' -]+$/.test(w))).toBe(true)
-  expect(new Set(all).size).toBe(75)
+test('a call is "sa letrang", the letter, then the number twice and a hiccup', () => {
+  expect(callParts(12, seeded('a')).map(p => p.text)).toEqual(['Sa letraaang', 'B...', 'twelve...', 'twelve!', 'hik!'])
 })
-test('a call gives the letter, then the number', () => {
-  expect(callText(12)).toBe('Sa letrang B, labindalawa')
-  expect(callText(75)).toBe("Sa letrang O, pitumpu't lima")
+test('the drunk voice wobbles but stays understandable', () => {
+  const parts = callParts(48, seeded('b'))
+  for (const p of parts) { expect(p.rate).toBeGreaterThanOrEqual(0.5); expect(p.rate).toBeLessThanOrEqual(1); expect(p.pitch).toBeGreaterThanOrEqual(0.6); expect(p.pitch).toBeLessThanOrEqual(1.6) }
+  expect(new Set(parts.map(p => p.pitch)).size).toBeGreaterThan(2)
 })
