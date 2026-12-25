@@ -15,7 +15,7 @@ export default defineConfig({
         name: 'Holi', short_name: 'Holi',
         description: 'Bingo, charades, raffle and a New Year countdown. Works offline.',
         display: 'standalone', start_url: './', scope: './',
-        background_color: '#1a0f24', theme_color: '#1a0f24',
+        background_color: '#fbf4e6', theme_color: '#fbf4e6',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

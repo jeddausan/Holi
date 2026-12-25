@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { countdown, secondsLeft } from '../lib/countdown'
 import { useAwake, useNow } from './hooks'
+import { SantaHat } from './icons'
 
 export function Midnight() {
   useAwake()
@@ -14,11 +15,11 @@ export function Midnight() {
     <div className="stage">
       {party && <Fireworks />}
       {party ? <strong>Happy New Year {real.year}!</strong>
-        : test !== null ? <strong className="big">{test}</strong>
+        : test !== null ? <div className="hatted"><SantaHat /><strong className="big">{test}</strong></div>
         : (
           <>
             <span>{real.days > 0 ? `${real.days} ${real.days === 1 ? 'day' : 'days'} and` : 'Almost there'}</span>
-            <strong className="big">{clock}</strong>
+            <div className="hatted"><SantaHat /><strong className="big">{clock}</strong></div>
             <span>until {real.year}</span>
           </>
         )}
@@ -29,7 +30,7 @@ export function Midnight() {
   )
 }
 
-const COLOURS = ['#ffc94d', '#ff6b6b', '#6be3b0', '#7fb8ff', '#ff9ce3']
+const COLOURS = ['#c22f37', '#1f6b45', '#c8861b', '#2f5f9e', '#8d3f7e']
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; colour: string }
 
 function Fireworks() {
@@ -60,7 +61,7 @@ function Fireworks() {
         s.vy += 80 * step; s.x += s.vx * step; s.y += s.vy * step
         ctx.globalAlpha = Math.min(1, s.life)
         ctx.fillStyle = s.colour
-        ctx.fillRect(s.x, s.y, 3, 3)
+        ctx.beginPath(); ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2); ctx.fill()
       }
       frame = requestAnimationFrame(draw)
     }

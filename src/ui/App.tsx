@@ -2,6 +2,8 @@ import { countdown } from '../lib/countdown'
 import { codeFromHash } from '../lib/bingo'
 import { Host, Player } from './Bingo'
 import { Charades } from './Charades'
+import { Icon, SantaHat, type IconName } from './icons'
+import { Snow } from './Snow'
 import { Midnight } from './Midnight'
 import { Raffle } from './Raffle'
 import { useHash, useNow, useSaved } from './hooks'
@@ -11,12 +13,15 @@ export function App() {
   const [saved, save] = useSaved()
   const code = codeFromHash(arg ?? '')
   const titles: Record<string, string> = { bingo: 'Bingo', card: 'Your card', charades: 'Charades', raffle: 'Raffle', midnight: 'Midnight' }
-  const title = titles[page]
+  const title = page === 'card' && !code ? undefined : titles[page]
   return (
     <>
+      {saved.snow && <Snow />}
       <header>
         {title ? <a className="back" href="#">‹ Home</a> : <span />}
-        <h1>{title ?? 'Holi'}</h1>
+        <h1>{title ?? <><Icon name="holly" /> Holi</>}</h1>
+        <button className="snow-toggle" aria-pressed={saved.snow} aria-label="Falling snow"
+          onClick={() => save({ snow: !saved.snow })}><Icon name="snowflake" /></button>
       </header>
       <main>
         {page === 'bingo' ? <Host saved={saved} save={save} />
@@ -32,22 +37,40 @@ export function App() {
 
 function Home() {
   const c = countdown(useNow())
+  const units = [['days', c.days], ['hours', c.hours], ['min', c.minutes], ['sec', c.seconds]] as const
   return (
     <>
       <a className="card clock" href="#midnight">
-        {c.newYear ? <strong>Happy New Year {c.year}!</strong> : (
+        <SantaHat />
+        {c.newYear ? <strong className="greeting">Happy New Year {c.year}!</strong> : (
           <>
-            <span>Until {c.year}</span>
-            <strong>{c.days}d {c.hours}h {c.minutes}m {c.seconds}s</strong>
+            <span className="eyebrow">Counting down to {c.year}</span>
+            <span className="units">
+              {units.map(([label, n]) => (
+                <span key={label}><b>{String(n).padStart(2, '0')}</b><small>{label}</small></span>
+              ))}
+            </span>
           </>
         )}
-        <span>Open the midnight screen</span>
+        <span className="more"><Icon name="fireworks" /> Open the midnight screen</span>
       </a>
+      <h2>Party games</h2>
       <nav>
-        <a className="card" href="#bingo"><strong>Bingo</strong><span>This phone calls the numbers</span></a>
-        <a className="card" href="#charades"><strong>Charades</strong><span>Guess the word on your forehead</span></a>
-        <a className="card" href="#raffle"><strong>Raffle</strong><span>Draw names, one at a time</span></a>
+        <Tile href="#bingo" icon="bingo" name="Bingo" about="This phone calls the numbers" />
+        <Tile href="#charades" icon="mask" name="Charades" about="Guess the word on your forehead" />
+        <Tile href="#raffle" icon="gift" name="Raffle" about="Draw names, one at a time" />
       </nav>
+      <p className="wish"><Icon name="tree" /> Merry Christmas and a happy New Year <Icon name="bell" /></p>
     </>
+  )
+}
+
+function Tile({ href, icon, name, about }: { href: string; icon: IconName; name: string; about: string }) {
+  return (
+    <a className="card tile" href={href}>
+      <span className={icon === 'mask' ? 'badge' : 'badge red'}><Icon name={icon} /></span>
+      <span><strong>{name}</strong><span>{about}</span></span>
+      <i aria-hidden="true">›</i>
+    </a>
   )
 }

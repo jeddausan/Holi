@@ -10,9 +10,10 @@ export interface Saved {
   marks: Record<string, number[]> // "CODE-card" -> marked numbers
   raffle: string
   drawn: string[]
+  snow: boolean
 }
 
-export const fresh = (): Saved => ({ game: '', order: [], called: [], cards: {}, marks: {}, raffle: '', drawn: [] })
+export const fresh = (): Saved => ({ game: '', order: [], called: [], cards: {}, marks: {}, raffle: '', drawn: [], snow: true })
 
 const ball = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 75
 const balls = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter(ball))] : [])
@@ -32,6 +33,7 @@ export function load(storage: Pick<Storage, 'getItem'>): Saved {
       marks: Object.fromEntries(marks) as Saved['marks'],
       raffle: text(raw.raffle),
       drawn: Array.isArray(raw.drawn) ? raw.drawn.filter((n): n is string => typeof n === 'string') : [],
+      snow: raw.snow !== false,
     }
   } catch {
     return fresh()
