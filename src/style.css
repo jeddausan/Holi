@@ -107,6 +107,9 @@ ol { padding-left: 24px; }
 .choices button { padding: 8px; font-size: 14px; }
 .b-ball button[aria-pressed='true'], .choices button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--pine); }
 .choices button[aria-pressed='true']:disabled { opacity: .7; }
+.picks { display: flex; flex-direction: column; gap: 16px; }
+.picks .bingo { max-width: 280px; }
+p.center { text-align: center; }
 .overlay { position: fixed; inset: 0; z-index: 2; padding: 24px; background: var(--bg); overflow: auto; }
 
 @keyframes rise { from { transform: translateY(8px); opacity: 0; } }
@@ -163,6 +166,9 @@ ol { padding-left: 24px; }
   .board i { font-size: 16px; line-height: 40px; }
 
   [data-page='card'] { display: flex; flex-direction: column; max-width: 560px; }
+
+  [data-page='card']:has(.picks) { max-width: 1040px; }
+  .picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 
   [data-page='charades'] > p, [data-page='charades'] > nav { grid-column: 1 / -1; }
   [data-page='charades'] > p { text-align: center; font-size: 16px; }

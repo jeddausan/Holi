@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { baseCode, cardFor, cardNumber, cleanCode, drawOrder, isCardNumber, hasBingo, LETTERS, letterFor, PATTERNS, patternOf, winningNumbers, withPattern, type Pattern } from '../lib/bingo'
+import { baseCode, cardChoices, cardFor, cleanCode, drawOrder, isCardNumber, hasBingo, LETTERS, letterFor, PATTERNS, patternOf, winningNumbers, withPattern, type Pattern } from '../lib/bingo'
 import { addWinner, type Saved } from '../lib/store'
 import { useAwake } from './hooks'
 import { Fireworks } from './Midnight'
@@ -178,13 +178,35 @@ export function Host({ saved, save }: Props) {
 
 export function Player({ code, saved, save }: Props & { code: string }) {
   useAwake()
-  const [spare] = useState(() => cardNumber())
+  const [choices, setChoices] = useState(() => cardChoices(3))
   const base = baseCode(code)
   const pattern = patternOf(code)
-  const number = saved.cards[base] ?? spare
-  useEffect(() => { if (saved.cards[base] === undefined) save({ cards: { ...saved.cards, [base]: spare } }) }, [])
+  const number = saved.cards[base]
   const key = `${base}-${number}`
   const marks = saved.marks[key] ?? []
+  const choose = (n: number) => { save({ cards: { ...saved.cards, [base]: n } }); scrollTo(0, 0) }
+  const change = () => {
+    const { [base]: _, ...cards } = saved.cards
+    save({ cards })
+    setChoices(cardChoices(3))
+  }
+  if (number === undefined) return (
+    <>
+      <p className="center">Game {code}. Choose your card before the first number is called.</p>
+      <div className="picks">
+        {choices.map(n => (
+          <section className="card center" key={n}>
+            <span>Card {n}</span>
+            <Grid card={cardFor(code, n)} lit={[]} />
+            <button className="main" onClick={() => choose(n)}>Choose card {n}</button>
+          </section>
+        ))}
+      </div>
+      <button onClick={() => setChoices(cardChoices(3))}>Show 3 other cards</button>
+      <section className="card"><HowToWin pattern={pattern} /></section>
+    </>
+  )
+
   const card = cardFor(code, number)
   const toggle = (n: number) => save({
     marks: { ...saved.marks, [key]: marks.includes(n) ? marks.filter(m => m !== n) : [...marks, n] },
@@ -199,6 +221,7 @@ export function Player({ code, saved, save }: Props & { code: string }) {
         {hasBingo(card, marks, pattern) ? `Shout Bingo! Tell the host: card ${number}. The host will check it.` : ''}
       </p>
       <span>Tap a number when the host calls it.</span>
+      {marks.length === 0 && <button onClick={change}>Change card</button>}
     </section>
     <section className="card"><HowToWin pattern={pattern} /></section>
     </>

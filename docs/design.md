@@ -7,7 +7,7 @@ Families and friends need something to do together while waiting for midnight, w
 
 ## What it does
 - **Home:** countdown to New Year; Bingo, Charades, Raffle.
-- **Bingo (75 balls):** the host's phone calls numbers. Players open a link and get their own card. The host can check a winner by card number. Patterns: one line, four corners or full card (the fifth character of the code). The host can read numbers aloud and announce a winner by name.
+- **Bingo (75 balls):** the host's phone calls numbers. Players open a link and get their own card. The host can check a winner by card number. Patterns: one line, four corners or full card (the fifth character of the code). The host can read numbers aloud and announce a winner by name. Each player picks one of 3 random cards; it locks once they mark a number.
 - **Charades:** phone on the forehead, 60 seconds, tap for correct or skip.
 - **Raffle:** type names, draw, no name twice.
 - **Midnight:** full-screen countdown, fireworks, greeting.
