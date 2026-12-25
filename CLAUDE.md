@@ -12,6 +12,7 @@ Holi is its own project. It is not part of KLÉVO, and KLÉVO's design rules do 
 - Fraunces for titles and big numbers, Inter for the rest.
 - Falling snow behind every screen, with an off switch in the header. It stands still with Reduce Motion.
 - Santa hat on the countdowns. Original SVG icons in `src/ui/icons.tsx`.
+- Wide screens (900px and up, at least 560px tall) have their own layout at the end of `src/style.css`, chosen by `data-page` on `main`. Check phone and laptop.
 - Animation is ease-out, about 200 to 300ms.
 
 ## Not confirmed yet

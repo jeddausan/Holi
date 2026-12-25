@@ -111,3 +111,64 @@ ol { padding-left: 24px; }
   button:active:enabled, a.card:active { transform: none; }
   main > *, .ball, .stage strong, .winner, .board i.on, .bingo button.on { animation: fade .2s ease-out !important; }
 }
+
+/* Laptops and tablets held wide. The phone layout above stays as it is. */
+@media (min-width: 900px) and (min-height: 560px) {
+  header, main { max-width: 1040px; }
+  header { min-height: 80px; padding-inline: 24px; }
+  h1 { font-size: 28px; }
+  main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 24px; padding: 24px 24px 48px; }
+  main > .stage, main > :only-child { grid-column: 1 / -1; }
+  main > .card:only-child { justify-self: center; width: 560px; }
+
+  /* Home: one wide countdown, then the three games side by side */
+  [data-page='home'] > * { grid-column: 1 / -1; }
+  .clock { padding: 48px 48px 24px; gap: 24px; }
+  .clock .hat { width: 96px; top: -48px; left: -24px; }
+  .eyebrow { font-size: 20px; }
+  .units { gap: 16px; max-width: 720px; }
+  .units > span { padding: 24px 0 16px; border-radius: 16px; }
+  .units b { font-size: 72px; line-height: 1; }
+  .units small { font-size: 14px; }
+  .greeting { font-size: 48px !important; }
+  [data-page='home'] nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  [data-page='home'] .tile { flex-direction: column; text-align: center; padding: 32px 24px; }
+  [data-page='home'] .tile .badge { width: 72px; height: 72px; }
+  [data-page='home'] .tile .badge .icon { width: 40px; height: 40px; }
+  [data-page='home'] .tile i { display: none; }
+
+  /* Bingo: the calling on the left, everything called on the right */
+  [data-page='bingo'] { grid-template-columns: 360px minmax(0, 1fr); }
+  [data-page='bingo'] > :nth-child(1) { grid-area: 1 / 1; }
+  [data-page='bingo'] > :nth-child(2) { grid-area: 2 / 1; }
+  [data-page='bingo'] > .board { grid-area: 1 / 2 / span 2; justify-content: space-evenly; }
+  [data-page='bingo'] > :nth-child(4) { grid-area: 3 / 2; }
+  [data-page='bingo'] > :nth-child(5) { grid-area: 3 / 1; align-self: start; }
+  [data-page='bingo'] > button { grid-column: 1; justify-self: start; }
+  .board div { grid-template-columns: 32px repeat(15, 1fr); }
+  .board b { grid-row: auto; font-size: 24px; }
+  .board i { font-size: 16px; line-height: 40px; }
+
+  [data-page='card'] { display: flex; max-width: 560px; }
+
+  [data-page='charades'] > p, [data-page='charades'] > nav { grid-column: 1 / -1; }
+  [data-page='charades'] > p { text-align: center; font-size: 16px; }
+  [data-page='charades'] > nav { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  [data-page='charades'] .tile { padding: 32px; }
+  .stage .row { max-width: 560px; }
+
+  /* Raffle: the draw on the left, the names beside it */
+  [data-page='raffle'] > :nth-child(1) { grid-area: 1 / 1; justify-content: center; min-height: 320px; gap: 24px; }
+  [data-page='raffle'] > :nth-child(2) { grid-area: 1 / 2 / span 2; }
+  [data-page='raffle'] > :nth-child(3) { grid-area: 2 / 1; }
+  [data-page='raffle'] textarea { flex: 1; min-height: 320px; }
+  .winner { font-size: 72px !important; line-height: 1.1; }
+
+  .stage strong { font-size: 112px; }
+  .stage .hatted .hat { width: 96px; top: -16px; left: -40px; }
+  .timer { font-size: 72px; }
+}
+
+@media (min-width: 900px) and (min-height: 560px) and (hover: hover) {
+  a.tile:hover, button.tile:hover { transform: translateY(-4px); }
+}

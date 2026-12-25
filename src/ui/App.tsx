@@ -23,7 +23,7 @@ export function App() {
         <button className="snow-toggle" aria-pressed={saved.snow} aria-label="Falling snow"
           onClick={() => save({ snow: !saved.snow })}><Icon name="snowflake" /></button>
       </header>
-      <main>
+      <main data-page={title ? page : 'home'}>
         {page === 'bingo' ? <Host saved={saved} save={save} />
           : page === 'card' && code ? <Player key={code} code={code} saved={saved} save={save} />
           : page === 'charades' ? <Charades />
