@@ -11,6 +11,7 @@ type Props = { party: PartyWall; saved: Saved; save: (part: Partial<Saved>) => v
 
 export function Wall({ party, saved, save, invite }: Props) {
   const { wall, you, code, online, hosting, note } = party
+  const [tab, setTab] = useState<'messages' | 'members'>('messages')
   const [text, setText] = useState('')
   const [qr, setQr] = useState(false)
   const [sent, setSent] = useState('')
@@ -79,6 +80,7 @@ export function Wall({ party, saved, save, invite }: Props) {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
   const members = wall?.members.filter(m => !m.removed) ?? []
+  const here = wall ? tab : 'messages'
   return (
     <>
       {note && <p className="card bad" role="status">{note}</p>}
@@ -92,11 +94,21 @@ export function Wall({ party, saved, save, invite }: Props) {
           </div>
         )}
         {sent && <span role="status">{sent}</span>}
-        <label htmlFor="w-text">Your message</label>
-        <textarea id="w-text" rows={3} maxLength={TEXT_MAX} value={text} onChange={e => setText(e.target.value)} />
-        <button className="main" disabled={!online || !wall || !text.trim()} onClick={() => party.send({ type: 'post', text })}>Post</button>
       </section>
-      {wall && [...wall.posts].reverse().map(p => (
+      {wall && (
+        <div className="choices w-tabs" role="group" aria-label="Show">
+          <button aria-pressed={here === 'messages'} onClick={() => setTab('messages')}>Messages ({wall.posts.length})</button>
+          <button aria-pressed={here === 'members'} onClick={() => setTab('members')}>Members ({members.length})</button>
+        </div>
+      )}
+      {here === 'messages' && (
+        <section className="card">
+          <label htmlFor="w-text">Your message</label>
+          <textarea id="w-text" rows={3} maxLength={TEXT_MAX} value={text} onChange={e => setText(e.target.value)} />
+          <button className="main" disabled={!online || !wall || !text.trim()} onClick={() => party.send({ type: 'post', text })}>Post</button>
+        </section>
+      )}
+      {wall && here === 'messages' && [...wall.posts].reverse().map(p => (
         <section className="card post" key={p.id}>
           <strong>{p.by === you ? 'You' : p.name}</strong>
           <p>{p.text}</p>
@@ -104,9 +116,8 @@ export function Wall({ party, saved, save, invite }: Props) {
           {(hosting || p.by === you) && <button disabled={!online} onClick={() => { if (confirm('Delete this message?')) party.send({ type: 'delete', id: p.id }) }}>Delete</button>}
         </section>
       ))}
-      {wall && (
+      {here === 'members' && (
         <section className="card">
-          <strong>Members ({members.length})</strong>
           {members.map(m => (
             <div className="member" key={m.id}>
               <span>{m.id === you ? `${m.name} (you)` : m.name}</span>
@@ -116,7 +127,7 @@ export function Wall({ party, saved, save, invite }: Props) {
           ))}
         </section>
       )}
-      {!!wall?.posts.length && <button onClick={saveMessages}>Save the messages</button>}
+      {here === 'messages' && !!wall?.posts.length && <button onClick={saveMessages}>Save the messages</button>}
       <button className="b-leave" onClick={() => { if (!wall || confirm(hosting ? 'Close the wall? All its messages will be deleted. Save them first if you want to keep them.' : 'Leave this wall?')) party.leave() }}>
         {hosting ? 'Close the wall' : wall ? 'Leave the wall' : 'Cancel'}
       </button>
