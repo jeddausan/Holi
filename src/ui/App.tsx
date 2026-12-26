@@ -16,6 +16,7 @@ import { Cards } from './Cards'
 import { HowToPlay } from './HowToPlay'
 import { Install } from './Install'
 import { helpFor } from '../lib/help'
+import { logoFor } from '../lib/theme'
 import { Wall } from './Wall'
 import { useWall } from './useWall'
 import { QrScreen } from './QrScreen'
@@ -52,7 +53,7 @@ export function App() {
       {saved.snow && theme.winter && <Snow />}
       <header inert={launching} className={help ? 'with-help' : undefined}>
         {title ? <a className="back" href="#">‹ Home</a> : <span />}
-        <h1>{title ?? <><Icon name={theme.icon} /> Holi</>}</h1>
+        <h1>{title ?? <><img className="logo" src={import.meta.env.BASE_URL + logoFor(theme.id).svg} alt="" /> Holi</>}</h1>
         <div className="toggles">
           {help && <button className="toggle help-q" aria-label="How to play" onClick={() => setAsked(page)}>?</button>}
           <button className="toggle" aria-pressed={music} aria-label="Music" disabled={page === 'chairs'}

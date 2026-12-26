@@ -14,6 +14,9 @@ export const THEMES: Theme[] = [
   { id: 'everyday', greeting: 'Have a good time together', icon: 'gift', winter: false },
 ]
 
+/** The holiday's logo, under public/. */
+export const logoFor = (id: string) => ({ svg: `logo/${id}.svg`, png: `logo/${id}.png` })
+
 export const themeNamed = (id: string | null) => THEMES.find(t => t.id === id)
 
 export function themeFor(now: Date): Theme {
