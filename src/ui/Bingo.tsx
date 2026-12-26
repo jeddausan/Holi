@@ -5,7 +5,7 @@ import { cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
 import { callLine, winLine } from '../lib/call'
 import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
 import { patternById, winningCells, type Pattern } from '../lib/patterns'
-import { type Room } from '../lib/room'
+import { type Room, champions } from '../lib/room'
 import { hushMusic } from '../lib/music'
 import { playDraw, SHAKE } from '../lib/sound'
 import type { Saved } from '../lib/store'
@@ -305,6 +305,18 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
           </button>
         )}
       </section>
+
+      {!!room.past?.length && (
+        <section className="card b-past">
+          <strong>Winners</strong>
+          <span className="pot">Champion: {champions(room.past)!.names.join(' & ')} ({champions(room.past)!.wins} {champions(room.past)!.wins === 1 ? 'win' : 'wins'})</span>
+          <ul>
+            {[...room.past].reverse().map(p => (
+              <li key={p.round}><span>Round {p.round} · {patternById(p.pattern)?.name}</span><b>{p.winners.map(w => w.name).join(' & ')}</b></li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="card center b-invite">
         <span>Invite more players</span>

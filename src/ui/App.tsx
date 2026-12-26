@@ -15,6 +15,7 @@ import { Midnight } from './Midnight'
 import { Raffle } from './Raffle'
 import { Cards } from './Cards'
 import { Chairs } from './Chairs'
+import { Holidays, Wishes } from './Season'
 import { Wheel } from './Wheel'
 import { useHash, useNow, useSaved } from './hooks'
 
@@ -28,7 +29,7 @@ export function App() {
   const [launching, setLaunching] = useState(() => needsLaunch(sessionStorage)) // here, so the connection stays while other screens are open
   useMusic(saved.music && page !== 'chairs') // that game starts and stops the music itself
   const code = codeFromHash(arg ?? '')
-  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', cards: 'Greeting cards', chairs: 'Musical chairs', wheel: 'Spin the wheel', secret: 'Your name draw', midnight: 'Midnight' }
+  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', cards: 'Greeting cards', chairs: 'Musical chairs', wheel: 'Spin the wheel', holidays: 'Holidays', wishes: 'Wishes', secret: 'Your name draw', midnight: 'Midnight' }
   const title = page === 'card' && !code ? undefined : titles[page]
   return (
     <>
@@ -50,11 +51,13 @@ export function App() {
           : page === 'charades' ? <Charades saved={saved} save={save} />
           : page === 'chairs' ? <Chairs />
           : page === 'wheel' ? <Wheel saved={saved} save={save} />
+          : page === 'holidays' ? <Holidays />
+          : page === 'wishes' ? <Wishes saved={saved} save={save} />
           : page === 'cards' ? <Cards saved={saved} save={save} />
           : page === 'gifts' ? <Gifts saved={saved} save={save} />
           : page === 'secret' ? <Secret key={arg} code={arg ?? ''} />
           : page === 'raffle' ? <Raffle saved={saved} save={save} />
-          : page === 'midnight' ? <Midnight />
+          : page === 'midnight' ? <Midnight wishes={saved.wishes} />
           : <Home />}
       </main>
     </>
@@ -106,6 +109,8 @@ function Home() {
         <Tile href="#wheel" icon="wheel" name="Spin the wheel" about="Dares, or who goes next" />
         <Tile href="#gifts" icon="gift" name="Gift exchange" about="Secretly draw who gives to whom" />
         <Tile href="#cards" icon="card" name="Greeting cards" about="Make one and send it" />
+        <Tile href="#wishes" icon="star" name="New Year wishes" about="They appear at midnight" />
+        <Tile href="#holidays" icon="bell" name="Holidays" about="Days left to each one" />
       </nav>
       <p className="wish"><Icon name="tree" /> Merry Christmas and a happy New Year <Icon name="bell" /></p>
       <p className="version">Version {__VERSION__}</p>

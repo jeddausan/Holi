@@ -7,6 +7,7 @@ import type { Rand } from './random'
 
 export type Player = { seat: number; name: string; card: number | null; online: boolean; marks: number[]; coins: number; staked: number }
 export type Winner = { seat: number; name: string; card: number }
+export type Round = { round: number; pattern: string; winners: { seat: number; name: string }[] }
 export type Room = {
   code: string
   phase: 'lobby' | 'playing' | 'won'
@@ -19,6 +20,7 @@ export type Room = {
   players: Player[]
   winners: Winner[]
   bet: number // the host's bet for each round
+  past?: Round[] // who won each round so far (absent in games saved before this)
 }
 export type Action =
   | { type: 'choose'; card: number }
@@ -103,7 +105,9 @@ export function act(room: Room, seat: number, action: Action, rand: Rand = Math.
       const players = room.players.map(p => (p.seat === seat ? { ...p, marks } : p))
       // The tap that completes the pattern wins: there is nothing else to press.
       if (room.winners.some(w => w.seat === seat) || !winningCells(card, marks, room.pattern)) return { ...room, players }
-      return { ...room, players, phase: 'won', winners: [...room.winners, { seat, name: me.name, card: me.card }] }
+      const winners = [...room.winners, { seat, name: me.name, card: me.card }]
+      const entry = { round: room.round, pattern: room.pattern, winners: winners.map(w => ({ seat: w.seat, name: w.name })) }
+      return { ...room, players, phase: 'won', winners, past: [...(room.past ?? []).filter(p => p.round !== room.round), entry] }
     }
     case 'next':
       if (!host || room.phase !== 'won') return 'Only the host can start the next round, after a winner.'
@@ -122,6 +126,14 @@ export function act(room: Room, seat: number, action: Action, rand: Rand = Math.
       if (!host || room.asking === null) return 'There is no request to answer.'
       return { ...room, caller: action.accept ? room.asking : room.caller, asking: null }
   }
+}
+
+/** Whoever has won the most rounds, together if they are level. */
+export function champions(past: Round[]) {
+  const tally = new Map<number, { name: string; wins: number }>()
+  for (const w of past.flatMap(p => p.winners)) tally.set(w.seat, { name: w.name, wins: (tally.get(w.seat)?.wins ?? 0) + 1 })
+  const wins = Math.max(0, ...[...tally.values()].map(t => t.wins))
+  return wins ? { wins, names: [...tally].filter(([, t]) => t.wins === wins).sort(([a], [b]) => a - b).map(([, t]) => t.name) } : null
 }
 
 export function readAction(raw: unknown): Action | null {

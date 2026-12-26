@@ -36,3 +36,5 @@ The host can turn on "Shake to draw" (phone icon); an iPhone asks permission fir
 Greeting cards (#cards): four designs, a message, a name and an optional photo, drawn on a canvas at 1080 by 1350 and shared or saved as a picture. The photo is never stored or sent anywhere by the app.
 
 Musical chairs (#chairs): the carols play and stop after 7 to 22 seconds. Spin the wheel (#wheel): typed dares or names; the result is picked first, then the wheel turns to it.
+
+Bingo keeps a list of each round's winners and names the champion. Holidays (#holidays) counts the days to each one. New Year wishes (#wishes) are typed on one phone and shown in turn on its midnight screen.

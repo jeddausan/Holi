@@ -153,7 +153,7 @@ li.away { opacity: .5; }
 .overlay .bingo { width: 280px; }
 [data-page='bingo'] > .side { display: contents; }
 .b-wide { order: 0; } .b-code { order: 1; } .b-ball { order: 2; } .b-mine, .picks-wrap { order: 3; }
-.b-start { order: 4; } .board { order: 5; } .b-players { order: 6; } .b-invite { order: 7; } .b-leave { order: 8; }
+.b-start { order: 4; } .board { order: 5; } .b-players { order: 6; } .b-past { order: 6; } .b-invite { order: 7; } .b-leave { order: 8; }
 .overlay { justify-content: safe center; }
 .overlay { position: fixed; inset: 0; z-index: 2; padding: 24px; background: var(--bg); overflow: auto; }
 
@@ -308,6 +308,16 @@ li.away { opacity: .5; }
 .k-designs { grid-template-columns: 1fr 1fr; }
 input[type='file'] { padding: 8px; font-size: 14px; }
 
+.b-past li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.b-past li b { text-align: right; }
+
+/* Holidays and wishes */
+.holiday { flex-direction: row; align-items: center; gap: 16px; }
+.holiday > b { flex: 0 0 72px; text-align: center; font-family: var(--title); font-size: 28px; line-height: 1.1; color: var(--main); }
+.holiday > b small { display: block; font-family: system-ui, sans-serif; font-size: 12px; color: var(--dim); }
+.holiday > span { display: flex; flex-direction: column; }
+.stage .wish-shown { font-size: 24px; color: var(--pine); max-width: 90%; overflow-wrap: anywhere; animation: rise .5s ease-out; }
+
 /* Musical chairs */
 .chairs { min-height: 60dvh; justify-content: center; gap: 24px; }
 .chairs strong { font-size: 40px !important; line-height: 1.2; }
@@ -359,7 +369,7 @@ input[type='file'] { padding: 8px; font-size: 14px; }
   .units b { font-size: 72px; line-height: 1; }
   .units small { font-size: 14px; }
   .greeting { font-size: 48px !important; }
-  [data-page='home'] nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  [data-page='home'] nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   [data-page='home'] .tile { flex-direction: column; text-align: center; padding: 32px 24px; }
   [data-page='home'] .tile .badge { width: 72px; height: 72px; }
   [data-page='home'] .tile .badge .icon { width: 40px; height: 40px; }

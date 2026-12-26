@@ -11,3 +11,5 @@ Live: https://jeddausan.github.io/Holi/
 **Greeting cards:** pick a design, write a message, add a photo, then share or save the picture.
 
 **Musical chairs** plays carols and stops at random. **Spin the wheel** picks a dare or a name.
+
+**Holidays** counts down to each one, and **New Year wishes** appear on the midnight screen.
