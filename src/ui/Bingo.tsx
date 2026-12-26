@@ -23,7 +23,7 @@ function say(text: string) {
   speechSynthesis.speak(words)
 }
 
-/** Santa reads the lines one after another, in a man's voice if this phone has one. */
+/** Reads the lines in Santa's low voice, a man's if this phone has one. */
 function announce(lines: Line[]) {
   if (!('speechSynthesis' in window)) return
   speechSynthesis.cancel()

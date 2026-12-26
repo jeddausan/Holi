@@ -3,13 +3,13 @@ import { callLines, pickSanta, winLines } from '../src/lib/call'
 
 const said = (lines: { text: string }[]) => lines.map(l => l.text)
 
-test('a number is called in plain English after Santa laughs', () => {
-  expect(said(callLines(12))).toEqual(['Ho ho!', 'B. 12'])
-  expect(said(callLines(75))).toEqual(['Ho ho!', 'O. 75'])
+test('a number is called in plain English, with no laugh', () => {
+  expect(said(callLines(12))).toEqual(['B. 12'])
+  expect(said(callLines(75))).toEqual(['O. 75'])
 })
 test('the winner is announced by Santa', () => {
-  expect(said(winLines(['Ben']))).toEqual(['Ho ho ho!', 'Bingo! The winner is Ben!'])
-  expect(said(winLines(['Ben', 'Cara']))[1]).toBe('Bingo! The winners are Ben and Cara!')
+  expect(said(winLines(['Ben']))).toEqual(['Bingo! The winner is Ben!'])
+  expect(said(winLines(['Ben', 'Cara']))[0]).toBe('Bingo! The winners are Ben and Cara!')
 })
 test('Santa speaks low and unhurried', () => {
   for (const l of [...callLines(5), ...winLines(['Ana'])]) { expect(l.pitch).toBeLessThan(0.8); expect(l.rate).toBeLessThan(1) }
