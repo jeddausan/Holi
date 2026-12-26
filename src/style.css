@@ -38,6 +38,7 @@ header.with-help .toggle { width: 44px; }
 .overlay.how-to { outline: 0; justify-content: flex-start; display: flex; flex-direction: column; align-items: center; gap: 16px; z-index: 30; padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
 .how-to > * { flex: none; }
 .how-to h2 { margin: 0; text-align: center; }
+.how-note { max-width: 420px; margin: 0; font-size: 14px; color: var(--dim); text-align: center; }
 .how-to ol { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px; }
 .how-to p { display: flex; gap: 10px; font-size: 16px; }
 .how-to p b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--main); color: var(--on-main); display: grid; place-items: center; }

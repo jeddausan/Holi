@@ -62,3 +62,4 @@ New Year wishes and the separate game server were removed: the party wall covers
 The opening animation can be skipped by tapping. Music starts off on a guest's phone. The party wall's messages can be saved as a text file.
 Each game has a “?” in the header: how to play, in steps with screenshots (public/help). Retake them when a game's screen changes.
 Bingo fun: players one or two numbers away are named to everyone (from their taps); four reaction faces float on every phone; each number tumbles in a drum and drops out; about one round in five is golden and pays double (play coins).
+Home has “Add to Home Screen”, with steps for the phone in hand (and the browser’s own install button where offered). It is hidden once installed.

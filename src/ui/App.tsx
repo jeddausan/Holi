@@ -14,6 +14,7 @@ import { Midnight } from './Midnight'
 import { Raffle } from './Raffle'
 import { Cards } from './Cards'
 import { HowToPlay } from './HowToPlay'
+import { Install } from './Install'
 import { helpFor } from '../lib/help'
 import { Wall } from './Wall'
 import { useWall } from './useWall'
@@ -134,6 +135,7 @@ function Home({ theme }: { theme: Theme }) {
         <Tile href="#holidays" icon="bell" name="Holidays" />
       </nav>
       <button className="share" onClick={() => setSharing(true)}>Share Holi</button>
+      <Install />
       <p className="wish"><Icon name={theme.icon} /> {theme.greeting} <Icon name={theme.icon} /></p>
       <p className="version">Version {__VERSION__}</p>
       </div>
