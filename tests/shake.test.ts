@@ -1,27 +1,30 @@
 import { expect, test } from 'vitest'
 import { shakeDetector } from '../src/lib/shake'
 
-const still = (t: number) => ({ x: 0, y: 0, z: 9.8, t })
-/** Feeds a back-and-forth movement: one sample every 100 ms. */
-const wave = (feel: ReturnType<typeof shakeDetector>, size: number, from: number, samples: number) => {
+type Move = (seconds: number) => { x?: number; y?: number; z?: number }
+/** A phone reports about 60 times a second. Counts how often `move`, on top of gravity, draws. */
+const feelFor = (feel: ReturnType<typeof shakeDetector>, move: Move, seconds: number, from = 0) => {
   let hits = 0
-  for (let i = 0; i < samples; i++) if (feel({ x: i % 2 ? size : -size, y: 0, z: 9.8, t: from + i * 100 })) hits++
+  for (let ms = 0; ms < seconds * 1000; ms += 16) {
+    const m = move(ms / 1000)
+    if (feel({ x: m.x ?? 0, y: m.y ?? 0, z: m.z ?? 9.8, t: from + ms })) hits++
+  }
   return hits
 }
+const shaking = (size: number, perSecond: number): Move => s => ({ x: size * Math.sin(2 * Math.PI * perSecond * s) })
 
-test('a phone lying still or carried about never draws', () => {
-  const feel = shakeDetector()
-  for (let t = 0; t < 3000; t += 100) expect(feel(still(t))).toBe(false)
-  expect(wave(feel, 3, 4000, 20)).toBe(0)
+test('a gentle shake of the wrist draws', () => {
+  expect(feelFor(shakeDetector(), shaking(10, 3), 1.2)).toBe(1)
+  expect(feelFor(shakeDetector(), shaking(14, 4.5), 1.2)).toBe(1)
 })
-test('one bump is not a shake', () => {
+test('a long shake does not pour numbers out, and the next one works', () => {
   const feel = shakeDetector()
-  feel(still(0))
-  expect(feel({ x: 25, y: 0, z: 9.8, t: 100 })).toBe(false)
-  for (let t = 200; t < 2000; t += 100) expect(feel(still(t))).toBe(false)
+  expect(feelFor(feel, shaking(20, 4), 1.9)).toBe(1)
+  expect(feelFor(feel, shaking(10, 3), 1.2, 5000)).toBe(1)
 })
-test('a real shake draws once, and a long one does not pour numbers out', () => {
-  const feel = shakeDetector()
-  expect(wave(feel, 15, 0, 15)).toBe(1)
-  expect(wave(feel, 15, 5000, 8)).toBe(1)
+test('walking with it, tilting it and one bump never draw', () => {
+  expect(feelFor(shakeDetector(), shaking(3, 2), 5)).toBe(0)
+  const tilted: Move = s => { const a = Math.min(1, s / 0.3) * Math.PI / 2; return { x: 9.8 * Math.sin(a), z: 9.8 * Math.cos(a) } }
+  expect(feelFor(shakeDetector(), tilted, 3)).toBe(0)
+  expect(feelFor(shakeDetector(), s => ({ x: s > 0.5 && s < 0.56 ? 25 : 0 }), 3)).toBe(0)
 })
