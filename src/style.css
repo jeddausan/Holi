@@ -291,8 +291,6 @@ li.away { opacity: .5; }
   main:has(> .b-mine) .draws .main { flex: 1; min-width: 0; }
   main:has(> .b-mine) .tally { justify-content: space-between; gap: 4px; }
   .wide-only { display: none; }
-  .b-ball .shake-note { grid-column: 1 / -1; font-size: 12px; text-align: center; }
-  .b-ball .shake-on { display: none; } /* the lit icon says it */
 
   main > .b-mine { gap: 4px; }
   .b-mine > span:first-child { font-size: 12px; }

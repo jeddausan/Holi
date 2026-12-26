@@ -144,7 +144,6 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   }
   // Shake to draw: the latest state is read through a ref, so the listener is added only once.
   const [shaking, setShaking] = useState(false)
-  const [noMotion, setNoMotion] = useState(false)
   const shaken = useRef(() => {})
   shaken.current = () => {
     if (!host || room.phase !== 'playing' || rolling || room.called.length === 75 || game.status !== 'on') return
@@ -164,7 +163,6 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   const toggleShake = async () => {
     if (shaking) return setShaking(false)
     const allowed = await allowMotion()
-    setNoMotion(!allowed)
     setShaking(allowed)
   }
   // Auto: the next number comes a few seconds after the last one is out, until someone wins.
@@ -271,8 +269,6 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
               </span>
             )}
           </div>
-          {shaking && host && room.phase === 'playing' && <span className="shake-note shake-on">Shake your phone to draw.</span>}
-          {noMotion && <span className="shake-note" role="status">This phone would not share its movement. Use the Draw button.</span>}
         </section>
       )}
 
