@@ -621,3 +621,6 @@ input[type='file'] { padding: 8px; font-size: 14px; }
   .overlay .bingo { width: min(280px, 50dvh); }
   .overlay .qr { width: min(240px, 55dvh); height: auto; }
 }
+
+/* Ways out are plain words, like “‹ Home”: no card behind them. The touch area stays. */
+.launch > .skip, .stage.play .stop, button.b-leave { background: none; box-shadow: none; color: var(--main); min-height: 48px; padding-inline: 12px; }
