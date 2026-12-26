@@ -512,3 +512,77 @@ input[type='file'] { padding: 8px; font-size: 14px; }
   /* the score at the end */
   .card.result { gap: 8px; }
 }
+
+/* A phone on its side: two columns, so each game fits the short screen. Last, so it wins over the rules above. */
+@media (orientation: landscape) and (max-height: 559px) {
+  header { min-height: 48px; max-width: none; }
+  header h1 { font-size: 20px; }
+  header .round { width: 40px; height: 40px; min-height: 40px; }
+  main:not([data-page='home']) { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: start; gap: 8px;
+    padding: 4px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  main:not([data-page='home']) > :is(.stage, :only-child) { grid-column: 1 / -1; }
+  main:not([data-page='home']) .card { padding: 8px 12px; gap: 6px; }
+
+  /* Bingo: the calling on the left, your card filling the right */
+  main[data-page='bingo'] { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  [data-page='bingo'] > .side { display: flex; flex-direction: column; gap: 8px; grid-column: 1; grid-row: 1 / span 3; }
+  [data-page='bingo'] > .b-mine { grid-column: 2; grid-row: 1; gap: 4px; }
+  [data-page='bingo'] > .board { grid-column: 1 / -1; }
+  [data-page='bingo'] .how-more { display: none; }
+  [data-page='bingo'] .b-ball { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 8px; align-items: center; }
+  [data-page='bingo'] .b-ball .ball { width: 64px; height: 64px; font-size: 24px; }
+  [data-page='bingo'] .b-ball .draws { min-width: 0; gap: 4px; }
+  [data-page='bingo'] .b-ball > .main, [data-page='bingo'] .tally { grid-column: 1 / -1; }
+  [data-page='bingo'] .draws .main { flex: 1; min-width: 0; }
+  .b-mine > span:first-child { font-size: 12px; }
+  .b-mine .bingo b, .picks .bingo b { font-size: 16px; line-height: 1.2; }
+  [data-page='bingo'] .b-mine .bingo { max-width: none; }
+  [data-page='bingo'] .b-mine .bingo button { aspect-ratio: auto; min-height: 0; height: clamp(30px, calc((100dvh - 150px - env(safe-area-inset-bottom)) / 5), 56px); }
+
+  /* choosing a card: the three side by side, above everything else */
+  [data-page='bingo'] > .picks-wrap { grid-column: 1 / -1; grid-row: 1; }
+  [data-page='bingo']:has(> .picks-wrap) > .side { grid-column: 1 / -1; grid-row: 2; }
+  .picks-wrap .picks, .picks-wrap > .picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .picks .card { padding: 6px !important; gap: 4px !important; }
+  .picks .card > :not(.bingo, button) { display: none; }
+  .picks .bingo { max-width: none; gap: 3px; }
+  [data-page='bingo'] .picks .bingo button, [data-page='bingo'] .picks .bingo span { aspect-ratio: auto; min-height: 0; height: clamp(24px, calc((100dvh - 190px) / 5), 44px); font-size: 14px; display: grid; place-items: center; }
+  .picks-more { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; justify-content: center; }
+
+  /* joining: start a game or join one, next to each other */
+  [data-page='bingo'] > .enter { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+  .enter > p { grid-column: 1 / -1; }
+
+  /* Charades: the word lists, three across */
+  [data-page='charades'] > p, [data-page='charades'] > nav, [data-page='charades'] > .card { grid-column: 1 / -1; }
+  [data-page='charades'] > nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  [data-page='charades'] .tile { padding: 8px; gap: 8px; }
+  [data-page='charades'] .tile i { display: none; }
+
+  /* Raffle, chairs, wheel: the game on the left, its names on the right */
+  [data-page='raffle'] > :nth-child(1), [data-page='chairs'] > :nth-child(1), [data-page='wheel'] > :nth-child(1) { grid-column: 1; grid-row: 1 / span 2; }
+  [data-page='raffle'] textarea, [data-page='chairs'] textarea, [data-page='wheel'] textarea { height: 96px; }
+  [data-page='raffle'] > :nth-child(1) { min-height: calc(100dvh - 72px); justify-content: center; }
+  [data-page='chairs'] > :nth-child(1) { min-height: calc(100dvh - 72px); justify-content: center; }
+  .wheel { width: min(100%, calc(100dvh - 190px)); margin-inline: auto; }
+  [data-page='wheel'] .winner { font-size: 20px !important; }
+
+  /* Gift exchange: the explanation beside the names */
+  [data-page='gifts'] textarea { height: 110px; }
+
+  /* what covers the screen: the winner's card and the QR code */
+  .overlay.stage { min-height: 0; overflow: auto; gap: 8px; justify-content: safe center; }
+  .overlay.stage strong { font-size: 40px; }
+  /* the winner: names on the left, the winning card on the right */
+  .overlay.stage[aria-label='Winner'] { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: repeat(3, max-content) 1fr; align-content: safe center; justify-items: center; column-gap: 16px; padding: 8px 16px; }
+  .overlay.stage[aria-label='Winner'] > * { grid-column: 1; }
+  .overlay.stage[aria-label='Winner'] > section { grid-column: 2; }
+  .overlay.stage[aria-label='Winner'] > section:first-of-type { grid-row: 1 / span 4; }
+  .overlay.stage[aria-label='Winner'] > button { align-self: start; }
+  .overlay.stage[aria-label='Winner'] .bingo { width: min(260px, calc((100dvh - 84px) * .92)); }
+  .overlay.stage[aria-label='Winner'] .bingo { gap: 3px; }
+  .overlay.stage[aria-label='Winner'] .bingo button { min-height: 0; min-width: 0; font-size: 16px; }
+  [data-page='bingo'] .draws .main, [data-page='bingo'] .draws button { padding-inline: 8px; white-space: nowrap; }
+  .overlay .bingo { width: min(280px, 50dvh); }
+  .overlay .qr { width: min(240px, 55dvh); height: auto; }
+}

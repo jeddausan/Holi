@@ -50,3 +50,4 @@ Bingo: a 3-2-1 before each round, "One number to go!", and a fanfare for the win
 Musical chairs can use Holi's tunes, a song file from the phone (paused at random, never stored), or music from another app, where Holi only blows a whistle: a web page cannot pause another app.
 
 Charades covers the whole screen while playing, with its own layout for a phone on its side and a Stop button.
+On a phone held sideways (landscape, under 560px tall) every game uses two columns.
