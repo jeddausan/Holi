@@ -13,6 +13,7 @@ import { Snow } from './Snow'
 import { Midnight } from './Midnight'
 import { Raffle } from './Raffle'
 import { Cards } from './Cards'
+import { Noise } from './Noise'
 import { HowToPlay } from './HowToPlay'
 import { Install } from './Install'
 import { Alerts, Notify } from './Alerts'
@@ -46,7 +47,7 @@ export function App() {
   const guest = !game.hosted && !party.hosting && (!!game.code || !!party.code || ((page === 'card' || page === 'wall') && !!code))
   const music = musicOn(saved, guest)
   useMusic(music && page !== 'chairs') // that game starts and stops the music itself
-  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', cards: 'Greeting cards', chairs: 'Musical chairs', wheel: 'Spin the wheel', holidays: 'Holidays', wall: 'Party wall', secret: 'Your name draw', midnight: 'Midnight' }
+  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', cards: 'Greeting cards', chairs: 'Musical chairs', wheel: 'Spin the wheel', holidays: 'Holidays', wall: 'Party wall', noise: 'Noisemaker', secret: 'Your name draw', midnight: 'Midnight' }
   const title = page === 'card' && !code ? undefined : titles[page]
   return (
     <>
@@ -70,6 +71,7 @@ export function App() {
           : page === 'chairs' ? <Chairs saved={saved} save={save} />
           : page === 'wheel' ? <Wheel saved={saved} save={save} />
           : page === 'holidays' ? <Holidays />
+          : page === 'noise' ? <Noise />
           : page === 'wall' ? <Wall party={party} saved={saved} save={save} invite={codeFromHash(arg ?? '') || undefined} />
           : page === 'cards' ? <Cards saved={saved} save={save} />
           : page === 'gifts' ? <Gifts saved={saved} save={save} />
@@ -134,6 +136,7 @@ function Home({ theme }: { theme: Theme }) {
       <h2>Greetings and holidays</h2>
       <nav>
         <Tile href="#wall" icon="chat" name="Party wall" />
+        <Tile href="#noise" icon="speaker" name="Noisemaker" />
         <Tile href="#cards" icon="card" name="Greeting cards" />
         <Tile href="#holidays" icon="bell" name="Holidays" />
       </nav>

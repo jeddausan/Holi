@@ -9,7 +9,7 @@ const REST = 2000 // then nothing more for this long, so one shake draws one num
 const SETTLE = 500 // how quickly gravity is re-learned when the phone is turned
 
 /** Feed it every motion reading; it answers true at the moment a shake is complete. */
-export function shakeDetector() {
+export function shakeDetector(rest = REST) {
   let gravity: Sample | undefined
   let swings: Sample[] = [] // each push, in the opposite direction to the one before
   let ready = 0
@@ -26,7 +26,7 @@ export function shakeDetector() {
     swings.push(push)
     if (swings.length < SWINGS) return false
     swings = []
-    ready = s.t + REST
+    ready = s.t + rest
     return true
   }
 }
