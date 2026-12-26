@@ -114,7 +114,7 @@ function Home({ theme }: { theme: Theme }) {
             <span className="eyebrow">Counting down to {c.year}</span>
             <span className="units">
               {units.map(([label, n]) => (
-                <span key={label}><b>{String(n).padStart(2, '0')}</b><small>{label}</small></span>
+                <span key={label}><b key={n}>{String(n).padStart(2, '0')}</b><small>{label}</small></span>
               ))}
             </span>
           </>

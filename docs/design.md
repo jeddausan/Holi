@@ -66,3 +66,4 @@ Home has “Add to Home Screen”, with steps for the phone in hand (and the bro
 Each holiday has a logo (public/logo, drawn as SVG with a PNG for the Home Screen). The header, browser tab and apple-touch-icon follow the date; an icon already on a Home Screen stays as it was added.
 Notifications: a banner inside Holi, and the phone’s own notification while Holi is open but out of sight (wall messages, Bingo start, winner and host request, midnight). There is no server, so nothing reaches a closed app; a calendar file covers midnight.
 The party wall shows Messages and Members in separate tabs, so messages never push the member list away.
+Motion: screens slide in the direction of travel, presses spring, full screens grow in, countdown digits step, the header is frosted and sticky. Only transform and opacity move; Reduce Motion fades and Reduce Transparency makes the header solid.
