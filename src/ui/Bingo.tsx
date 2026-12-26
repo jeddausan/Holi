@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
-import { callLines, pickSanta, winLines, type Line } from '../lib/call'
+import { callLine, winLine } from '../lib/call'
 import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
 import { patternById, winningCells, type Pattern } from '../lib/patterns'
 import { type Room } from '../lib/room'
@@ -21,21 +21,6 @@ function say(text: string) {
   words.lang = 'en-US'
   words.rate = 0.9
   speechSynthesis.speak(words)
-}
-
-/** Reads the lines in Santa's low voice, a man's if this phone has one. */
-function announce(lines: Line[]) {
-  if (!('speechSynthesis' in window)) return
-  speechSynthesis.cancel()
-  const voice = pickSanta(speechSynthesis.getVoices())
-  for (const line of lines) {
-    const words = new SpeechSynthesisUtterance(line.text)
-    if (voice) words.voice = voice
-    words.lang = voice?.lang ?? 'en-US'
-    words.pitch = line.pitch
-    words.rate = line.rate
-    speechSynthesis.speak(words)
-  }
 }
 
 /** A small picture and one sentence: what wins this round. */
@@ -160,11 +145,11 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   // Only the host's phone talks, so a room full of phones does not shout at once.
   const spoken = useRef(shown)
   useEffect(() => {
-    if (host && saved.voice && shown === spoken.current + 1 && last) announce(callLines(last))
+    if (host && saved.voice && shown === spoken.current + 1 && last) say(callLine(last))
     spoken.current = shown
   }, [shown])
   useEffect(() => {
-    if (host && saved.voice && room.winners.length) announce(winLines(room.winners.map(w => w.name)))
+    if (host && saved.voice && room.winners.length) say(winLine(room.winners.map(w => w.name)))
   }, [room.winners.length])
   useEffect(() => { setPicking(false) }, [room.round])
 
