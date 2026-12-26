@@ -42,3 +42,5 @@ Bingo keeps a list of each round's winners and names the champion. Holidays (#ho
 The colours, greeting and header icon follow the date (src/lib/theme.ts): Christmas (September to December 29), Rizal Day, New Year, Three Kings, Valentine’s, Independence Day, Undas and an everyday look. Snow and Santa hats belong to the winter ones. `?theme=<name>` previews one. On Home only the list scrolls.
 
 Each theme has its own music (src/lib/music.ts), public domain or written for Holi. Never the national anthem (RA 8491).
+
+Opening animation by theme (src/ui/Scenes.tsx): Santa for Christmas and New Year (7 s); 5.5 s for Three Kings, Rizal Day (book and quill), Valentine’s (beating heart), Independence Day (sun and stars), Undas (candles, no fireworks) and everyday (balloons from a gift).

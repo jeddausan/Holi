@@ -1,24 +1,29 @@
 import { useEffect, useState } from 'react'
-import { LAUNCH } from '../lib/launch'
+import { launchMs, sceneFor } from '../lib/launch'
+import type { Theme } from '../lib/theme'
 import { Fireworks } from './Midnight'
 import { Santa } from './Santa'
+import { Scene } from './Scenes'
 import { Snow } from './Snow'
 
-export function Launch({ greeting, snow, done }: { greeting: string; snow: boolean; done: () => void }) {
+export function Launch({ theme, snow, done }: { theme: Theme; snow: boolean; done: () => void }) {
+  const [scene] = useState(() => sceneFor(theme.id))
+  const long = launchMs(theme.id)
+  const quiet = scene === 'rizal' || scene === 'undas' // days of remembrance: no fireworks
   const [party, setParty] = useState(false)
   const [leaving, setLeaving] = useState(false)
   useEffect(() => {
-    const timers = [setTimeout(() => setParty(true), 5100), setTimeout(() => setLeaving(true), LAUNCH), setTimeout(done, LAUNCH + 400)]
+    const timers = [setTimeout(() => setParty(!quiet), long - 1900), setTimeout(() => setLeaving(true), long), setTimeout(done, long + 400)]
     return () => timers.forEach(clearTimeout)
   }, [])
   return (
-    <div className={leaving ? 'launch leaving' : 'launch'} role="status" aria-label="Holi is opening">
+    <div className={`launch${leaving ? ' leaving' : ''}${scene === 'santa' ? '' : ' short'}`} role="status" aria-label="Holi is opening">
       {snow && <Snow />}
       {party && <Fireworks />}
-      <Santa />
+      {scene === 'santa' ? <Santa /> : <Scene name={scene} />}
       <strong className="launch-name">Holi</strong>
-      <p className="launch-wish">{greeting}</p>
-      <div className="launch-bar" aria-hidden="true"><i style={{ animationDuration: `${LAUNCH}ms` }} /></div>
+      <p className="launch-wish">{theme.greeting}</p>
+      <div className="launch-bar" aria-hidden="true"><i style={{ animationDuration: `${long}ms` }} /></div>
     </div>
   )
 }

@@ -37,7 +37,7 @@ export function App() {
   const title = page === 'card' && !code ? undefined : titles[page]
   return (
     <>
-      {launching && <Launch greeting={theme.greeting} snow={saved.snow && theme.winter} done={() => { finishLaunch(sessionStorage); setLaunching(false) }} />}
+      {launching && <Launch theme={theme} snow={saved.snow && theme.winter} done={() => { finishLaunch(sessionStorage); setLaunching(false) }} />}
       {saved.snow && theme.winter && <Snow />}
       <header inert={launching}>
         {title ? <a className="back" href="#">‹ Home</a> : <span />}

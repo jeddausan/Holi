@@ -264,6 +264,41 @@ li.away { opacity: .5; }
 .launch-bar { width: 160px; height: 4px; margin-top: 8px; border-radius: 4px; background: var(--raise); overflow: hidden; }
 .launch-bar i { display: block; height: 100%; background: var(--main); transform-origin: left; animation: fill 7s linear both; }
 @keyframes fill { from { transform: scaleX(0); } }
+/* The other holidays' opening scenes: each animates from its start to the picture as drawn. */
+.launch.short .launch-name { animation-delay: 2.6s; }
+.launch.short .launch-wish { animation-delay: 3s; }
+.scene [class^='o-'] { transform-box: fill-box; transform-origin: center; } /* only what moves: the drawing's own turns stay as drawn */
+.o-rise { animation: o-rise 2.2s ease-out both; }
+@keyframes o-rise { from { opacity: 0; transform: translate(-70px, 90px) scale(.3); } }
+.o-walk { animation: o-walk 1.6s ease-out both; }
+@keyframes o-walk { 0% { opacity: 0; transform: translate(-90px, 0); } 25% { opacity: 1; transform: translate(-66px, -6px); } 50% { transform: translate(-42px, 0); } 75% { transform: translate(-18px, -6px); } }
+.o-sun { animation: o-sun 2.5s ease-out both; }
+@keyframes o-sun { from { opacity: 0; transform: translateY(70px) scale(.6); } }
+.o-write { stroke-dasharray: 1; animation: o-write .6s ease-out both; }
+@keyframes o-write { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } }
+.o-quill { animation: o-quill .5s .8s ease-in-out 4 alternate; }
+@keyframes o-quill { to { transform: translate(-10px, 8px) rotate(-8deg); } }
+.o-beat { animation: o-beat 2.4s ease-out both; }
+@keyframes o-beat { from { opacity: 0; transform: scale(.2); } 30% { opacity: 1; transform: scale(1.12); } 45% { transform: scale(.95); } 65% { transform: scale(1.1); } 80% { transform: scale(.97); } }
+.o-float { animation: o-float 2.4s ease-out both; }
+@keyframes o-float { from { opacity: 0; transform: translateY(80px) scale(.5); } }
+.o-sunburst { animation: o-sunburst 1.8s ease-out both; }
+@keyframes o-sunburst { from { opacity: 0; transform: rotate(-120deg) scale(.1); } }
+.o-pop { animation: o-pop .5s ease-out both; }
+@keyframes o-pop { from { opacity: 0; transform: scale(0); } 70% { transform: scale(1.4); } }
+.o-fall { animation: o-fall 2s ease-out both; }
+@keyframes o-fall { from { opacity: 0; transform: translateY(-190px) rotate(-280deg); } 20% { opacity: 1; } }
+.o-glow { animation: o-glow .9s ease-out both; }
+@keyframes o-glow { from { opacity: 0; transform: scale(.2); } }
+.o-flame { animation: o-light .5s ease-out both, o-flicker .7s ease-in-out infinite alternate; }
+.scene .o-flame { transform-origin: 50% 100%; }
+@keyframes o-light { from { opacity: 0; scale: .2; } }
+@keyframes o-flicker { to { transform: scale(.9, 1.1) skewX(4deg); } }
+.o-lid { animation: o-lid .7s .8s ease-out both; }
+.o-lid { transform: translate(70px, -10px) rotate(20deg); }
+@keyframes o-lid { from { transform: translate(0, 16px) rotate(0); } }
+.o-balloon { animation: o-balloon 1.6s ease-out both; }
+@keyframes o-balloon { from { opacity: 0; transform: translateY(110px) scale(.3); } }
 @media (prefers-reduced-motion: reduce) { .launch * { animation: none !important; } .launch .launch-bar i { animation: fade .2s ease-out !important; } }
 
 @media (prefers-contrast: more) { :root { --line: #6a5a49; } }
