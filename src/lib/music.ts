@@ -29,6 +29,9 @@ export function carolNotes(): Note[] {
   return notes
 }
 
+/** The first note of carol number `i`, so a round can begin with any of them. */
+export const carolStart = (i: number) => CAROLS.slice(0, i).reduce((n, c) => n + c.notes.split(' ').length, 0)
+
 const LOUD = 0.09, QUIET = 0.015
 let audio: AudioContext | undefined
 let out: GainNode | undefined
@@ -48,16 +51,16 @@ function bell(to: AudioNode, at: number, freq: number, length: number) {
 }
 
 /** Call from a tap: phones only allow sound that starts from one. */
-export function startMusic() {
+export function startMusic(carol = 0, loud = LOUD) {
   if (timer) { void audio?.resume(); return }
   try {
     audio ??= new AudioContext()
     void audio.resume()
     out = audio.createGain()
-    out.gain.value = LOUD
+    out.gain.value = loud
     out.connect(audio.destination)
     const notes = carolNotes(), round = notes[notes.length - 1].at + notes[notes.length - 1].length + REST
-    let next = 0, begun = audio.currentTime + 0.1
+    let next = carolStart(carol), begun = audio.currentTime + 0.1 - notes[next].at
     // notes are handed to the phone a second or two ahead, so a busy screen cannot make them stumble
     const fill = () => {
       while (begun + notes[next].at < audio!.currentTime + 1.5) {

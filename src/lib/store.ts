@@ -1,6 +1,7 @@
 import { designById, MESSAGE_MAX, type Card } from './card'
 import type { Gift } from './gifts'
 import type { Team } from './teams'
+import { DARES } from './wheel'
 
 export const KEY = 'holi.v1'
 
@@ -17,9 +18,10 @@ export interface Saved {
   givers: string // gift exchange names, one on each line
   draw: Gift[]
   card: Card // the greeting card being written; its photo is never saved
+  wheel: string // what is on the wheel, one on each line
 }
 
-export const fresh = (): Saved => ({ name: '', raffle: '', drawn: [], snow: true, sounds: true, voice: true, music: true, teams: [], turn: 0, givers: '', draw: [], card: { design: 'tree', message: '', from: '' } })
+export const fresh = (): Saved => ({ name: '', raffle: '', drawn: [], snow: true, sounds: true, voice: true, music: true, teams: [], turn: 0, givers: '', draw: [], card: { design: 'tree', message: '', from: '' }, wheel: DARES })
 
 const object = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
 const text = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -43,6 +45,7 @@ export function load(storage: Pick<Storage, 'getItem'>): Saved {
       turn: Number.isInteger(raw.turn) && (raw.turn as number) >= 0 && (raw.turn as number) < teams.length ? (raw.turn as number) : 0,
       givers: text(raw.givers),
       draw,
+      wheel: typeof raw.wheel === 'string' ? raw.wheel : DARES,
       card: { design: designById(text(object(raw.card).design)).id, message: text(object(raw.card).message).slice(0, MESSAGE_MAX), from: text(object(raw.card).from).slice(0, 30) },
     }
   } catch {

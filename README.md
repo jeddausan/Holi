@@ -9,3 +9,5 @@ Live: https://jeddausan.github.io/Holi/
     npm run build   # the site is in dist/
 
 **Greeting cards:** pick a design, write a message, add a photo, then share or save the picture.
+
+**Musical chairs** plays carols and stops at random. **Spin the wheel** picks a dare or a name.

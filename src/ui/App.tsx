@@ -14,6 +14,8 @@ import { Snow } from './Snow'
 import { Midnight } from './Midnight'
 import { Raffle } from './Raffle'
 import { Cards } from './Cards'
+import { Chairs } from './Chairs'
+import { Wheel } from './Wheel'
 import { useHash, useNow, useSaved } from './hooks'
 
 // Set when the app is built: with a game server, use it; without, the phones connect to each other.
@@ -24,9 +26,9 @@ export function App() {
   const [saved, save] = useSaved()
   const game = useGame()
   const [launching, setLaunching] = useState(() => needsLaunch(sessionStorage)) // here, so the connection stays while other screens are open
-  useMusic(saved.music)
+  useMusic(saved.music && page !== 'chairs') // that game starts and stops the music itself
   const code = codeFromHash(arg ?? '')
-  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', cards: 'Greeting cards', secret: 'Your name draw', midnight: 'Midnight' }
+  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', cards: 'Greeting cards', chairs: 'Musical chairs', wheel: 'Spin the wheel', secret: 'Your name draw', midnight: 'Midnight' }
   const title = page === 'card' && !code ? undefined : titles[page]
   return (
     <>
@@ -36,7 +38,7 @@ export function App() {
         {title ? <a className="back" href="#">‹ Home</a> : <span />}
         <h1>{title ?? <><Icon name="holly" /> Holi</>}</h1>
         <div className="toggles">
-          <button className="toggle" aria-pressed={saved.music} aria-label="Christmas music"
+          <button className="toggle" aria-pressed={saved.music} aria-label="Christmas music" disabled={page === 'chairs'}
             onClick={() => { if (!saved.music) startMusic(); save({ music: !saved.music }) }}><Icon name="music" /></button>
           <button className="toggle" aria-pressed={saved.snow} aria-label="Falling snow"
             onClick={() => save({ snow: !saved.snow })}><Icon name="snowflake" /></button>
@@ -46,6 +48,8 @@ export function App() {
         {page === 'bingo' ? <Bingo game={game} saved={saved} save={save} />
           : page === 'card' && code ? <Bingo game={game} saved={saved} save={save} invite={code} />
           : page === 'charades' ? <Charades saved={saved} save={save} />
+          : page === 'chairs' ? <Chairs />
+          : page === 'wheel' ? <Wheel saved={saved} save={save} />
           : page === 'cards' ? <Cards saved={saved} save={save} />
           : page === 'gifts' ? <Gifts saved={saved} save={save} />
           : page === 'secret' ? <Secret key={arg} code={arg ?? ''} />
@@ -98,6 +102,8 @@ function Home() {
         <Tile href="#bingo" icon="bingo" name="Bingo" about="Live on everyone's phone" />
         <Tile href="#charades" icon="mask" name="Charades" about="Guess the word on your forehead" />
         <Tile href="#raffle" icon="ticket" name="Raffle" about="Draw names, one at a time" />
+        <Tile href="#chairs" icon="chair" name="Musical chairs" about="Sit down when the music stops" />
+        <Tile href="#wheel" icon="wheel" name="Spin the wheel" about="Dares, or who goes next" />
         <Tile href="#gifts" icon="gift" name="Gift exchange" about="Secretly draw who gives to whom" />
         <Tile href="#cards" icon="card" name="Greeting cards" about="Make one and send it" />
       </nav>

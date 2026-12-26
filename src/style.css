@@ -308,6 +308,23 @@ li.away { opacity: .5; }
 .k-designs { grid-template-columns: 1fr 1fr; }
 input[type='file'] { padding: 8px; font-size: 14px; }
 
+/* Musical chairs */
+.chairs { min-height: 60dvh; justify-content: center; gap: 24px; }
+.chairs strong { font-size: 40px !important; line-height: 1.2; }
+.chairs.stopped { background: var(--main); }
+.chairs.stopped strong, .chairs.stopped span { color: var(--on-main); }
+.chairs.stopped button { background: var(--card); color: var(--main); }
+.chairs .icon { width: 72px; height: 72px; color: var(--pine); }
+.chairs.playing .icon { animation: swing 1.2s ease-out infinite; }
+.chairs.stopped .icon { color: var(--on-main); }
+
+/* Spin the wheel: the pointer stays at the top and the wheel turns under it */
+.wheel { position: relative; width: min(100%, 320px, 48dvh); aspect-ratio: 1; align-self: center; }
+.wheel svg { width: 100%; height: 100%; transition: transform 4s cubic-bezier(.15, .7, .15, 1); }
+.wheel::before { content: ''; position: absolute; left: 50%; top: -4px; margin-left: -12px; border: 12px solid transparent; border-top: 24px solid var(--text); z-index: 1; }
+.wheel text { fill: var(--on-main); font-size: 10px; font-weight: 700; }
+.wheel text.on-gold { fill: var(--text); }
+
 /* Choosing on a phone: three small cards and the "others" button, two by two, on one screen. */
 @media (max-width: 599px) {
   body:has(.picks) header { min-height: 48px; }
@@ -342,7 +359,7 @@ input[type='file'] { padding: 8px; font-size: 14px; }
   .units b { font-size: 72px; line-height: 1; }
   .units small { font-size: 14px; }
   .greeting { font-size: 48px !important; }
-  [data-page='home'] nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  [data-page='home'] nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
   [data-page='home'] .tile { flex-direction: column; text-align: center; padding: 32px 24px; }
   [data-page='home'] .tile .badge { width: 72px; height: 72px; }
   [data-page='home'] .tile .badge .icon { width: 40px; height: 40px; }
@@ -379,6 +396,8 @@ input[type='file'] { padding: 8px; font-size: 14px; }
 
   [data-page='cards'] .k-preview canvas { max-height: 62vh; }
   [data-page='cards'] > .card { align-self: start; }
+
+  [data-page='chairs'] { display: flex; flex-direction: column; max-width: 640px; }
 
   /* Raffle: the draw on the left, the names beside it */
   [data-page='raffle'] > :nth-child(1) { grid-area: 1 / 1; justify-content: center; min-height: 320px; gap: 24px; }
