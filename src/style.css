@@ -70,6 +70,10 @@ button { font: inherit; font-weight: 600; color: var(--text); background: var(--
 button:active:enabled, a.card:active { transform: scale(.97); }
 a.card { transition: transform .2s ease-out; }
 button:disabled { cursor: default; opacity: .4; }
+/* two small switches in one row; the invisible margin keeps them easy to tap */
+.sounds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-self: stretch; }
+.sounds button { min-height: 36px; padding: 4px; font-size: 12px; white-space: nowrap; position: relative; }
+.sounds button::after { content: ''; position: absolute; inset: -6px 0; }
 button.main { background: var(--main); color: var(--on-main); box-shadow: var(--lift); }
 :focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 input, textarea { font: inherit; font-size: 16px; color: var(--text); background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 16px; min-height: 48px; width: 100%; }

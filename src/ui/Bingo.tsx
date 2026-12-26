@@ -220,12 +220,16 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
           )}
           {!host && !last && <span>Waiting for the host to draw.</span>}
           <span>{shown} of 75 drawn</span>
-          {host && <button aria-pressed={saved.sounds} onClick={() => { save({ sounds: !saved.sounds }); if (!saved.sounds) playDraw() }}>
-            Drum sound: {saved.sounds ? 'on' : 'off'}
-          </button>}
-          {host && <button aria-pressed={saved.voice} onClick={() => { save({ voice: !saved.voice }); if (!saved.voice) say('Voice on') }}>
-            Read numbers aloud: {saved.voice ? 'on' : 'off'}
-          </button>}
+          {host && (
+            <div className="sounds">
+              <button aria-pressed={saved.sounds} onClick={() => { save({ sounds: !saved.sounds }); if (!saved.sounds) playDraw() }}>
+                Drum sound: {saved.sounds ? 'on' : 'off'}
+              </button>
+              <button aria-pressed={saved.voice} onClick={() => { save({ voice: !saved.voice }); if (!saved.voice) say('Voice on') }}>
+                Read aloud: {saved.voice ? 'on' : 'off'}
+              </button>
+            </div>
+          )}
           {host && room.phase === 'won' &&
             <button className="main" onClick={() => game.send({ type: 'next' })}>Next round</button>}
         </section>
