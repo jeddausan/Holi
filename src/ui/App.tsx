@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { pauseMusic, startMusic, stopMusic } from '../lib/music'
+import { useEffect, useState } from 'react'
 import { countdown } from '../lib/countdown'
 import { finishLaunch, needsLaunch } from '../lib/launch'
 import { Launch } from './Launch'
@@ -22,6 +23,7 @@ export function App() {
   const [saved, save] = useSaved()
   const game = useGame()
   const [launching, setLaunching] = useState(() => needsLaunch(sessionStorage)) // here, so the connection stays while other screens are open
+  useMusic(saved.music)
   const code = codeFromHash(arg ?? '')
   const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', secret: 'Your name draw', midnight: 'Midnight' }
   const title = page === 'card' && !code ? undefined : titles[page]
@@ -32,8 +34,12 @@ export function App() {
       <header inert={launching}>
         {title ? <a className="back" href="#">‹ Home</a> : <span />}
         <h1>{title ?? <><Icon name="holly" /> Holi</>}</h1>
-        <button className="snow-toggle" aria-pressed={saved.snow} aria-label="Falling snow"
-          onClick={() => save({ snow: !saved.snow })}><Icon name="snowflake" /></button>
+        <div className="toggles">
+          <button className="toggle" aria-pressed={saved.music} aria-label="Christmas music"
+            onClick={() => { if (!saved.music) startMusic(); save({ music: !saved.music }) }}><Icon name="music" /></button>
+          <button className="toggle" aria-pressed={saved.snow} aria-label="Falling snow"
+            onClick={() => save({ snow: !saved.snow })}><Icon name="snowflake" /></button>
+        </div>
       </header>
       <main inert={launching} data-page={title ? page : 'home'}>
         {page === 'bingo' ? <Bingo game={game} saved={saved} save={save} />
@@ -47,6 +53,23 @@ export function App() {
       </main>
     </>
   )
+}
+
+/** Phones only let sound start from a tap, so the music begins with the first one. It rests while the app is out of sight. */
+function useMusic(on: boolean) {
+  useEffect(() => {
+    if (!on) return stopMusic()
+    const begin = () => { if (!document.hidden) startMusic() }
+    const see = () => { if (document.hidden) pauseMusic(); else startMusic() }
+    addEventListener('pointerup', begin)
+    addEventListener('keydown', begin)
+    document.addEventListener('visibilitychange', see)
+    return () => {
+      removeEventListener('pointerup', begin)
+      removeEventListener('keydown', begin)
+      document.removeEventListener('visibilitychange', see)
+    }
+  }, [on])
 }
 
 function Home() {

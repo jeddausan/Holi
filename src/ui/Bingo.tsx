@@ -1,9 +1,11 @@
+import { Icon } from './icons'
 import { useEffect, useRef, useState } from 'react'
 import { cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
 import { callLine, winLine } from '../lib/call'
 import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
 import { patternById, winningCells, type Pattern } from '../lib/patterns'
 import { type Room } from '../lib/room'
+import { hushMusic } from '../lib/music'
 import { playDraw, SHAKE } from '../lib/sound'
 import type { Saved } from '../lib/store'
 import { useAwake } from './hooks'
@@ -16,6 +18,7 @@ type Props = { game: Game; saved: Saved; save: (part: Partial<Saved>) => void; i
 
 function say(text: string) {
   if (!('speechSynthesis' in window)) return
+  hushMusic()
   speechSynthesis.cancel()
   const words = new SpeechSynthesisUtterance(text)
   words.lang = 'en-US'
@@ -112,6 +115,8 @@ function Enter({ game, saved, save, invite }: Props) {
   )
 }
 
+const AUTO_PAUSE = 4000
+
 function Table({ game, saved, save, room }: Props & { room: Room }) {
   const me = game.me!
   const host = room.caller === me.seat
@@ -131,10 +136,19 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
     const id = setTimeout(() => setShown(room.called.length), SHAKE)
     return () => clearTimeout(id)
   }, [room.called.length])
+  const [auto, setAuto] = useState(false)
   const draw = () => {
-    if (saved.sounds) playDraw()
+    if (saved.sounds) { hushMusic(); playDraw() }
     game.send({ type: 'draw' })
   }
+  // Auto: the next number comes a few seconds after the last one is out, until someone wins.
+  const going = auto && host && room.phase === 'playing' && room.called.length < 75
+  useEffect(() => { if (auto && !going) setAuto(false) }, [going])
+  useEffect(() => {
+    if (!going || rolling || game.status !== 'on') return
+    const id = setTimeout(draw, AUTO_PAUSE)
+    return () => clearTimeout(id)
+  }, [going, rolling, shown, game.status, saved.sounds])
   const nameOf = (seat: number) => room.players.find(p => p.seat === seat)?.name ?? ''
 
   const card = me.card === null ? null : cardFor(room.code, me.card)
@@ -204,24 +218,30 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
               : <div className="ball" key={last}>{last ? <><small>{letterFor(last)}</small>{last}</> : '?'}</div>}
           </div>
           {host && room.phase === 'playing' && (
-            <button className="main" onClick={draw} disabled={rolling || room.called.length === 75}>
-              {rolling ? 'Shaking…' : room.called.length === 75 ? 'All numbers drawn' : 'Draw next number'}
-            </button>
+            <div className="draws">
+              <button className="main" onClick={draw} disabled={rolling || room.called.length === 75}>
+                {rolling ? 'Shaking…' : room.called.length === 75 ? 'All drawn' : 'Draw'}
+              </button>
+              <button aria-pressed={auto} disabled={room.called.length === 75}
+                onClick={() => { if (!auto && !rolling) draw(); setAuto(!auto) }}>Auto</button>
+            </div>
           )}
           {host && room.phase === 'won' &&
             <button className="main" onClick={() => game.send({ type: 'next' })}>Next round</button>}
           {!host && !last && <span>Waiting for the host to draw.</span>}
-          <span>{shown} of 75 drawn</span>
-          {host && (
-            <div className="sounds">
-              <button aria-pressed={saved.sounds} onClick={() => { save({ sounds: !saved.sounds }); if (!saved.sounds) playDraw() }}>
-                Drum sound: {saved.sounds ? 'on' : 'off'}
-              </button>
-              <button aria-pressed={saved.voice} onClick={() => { save({ voice: !saved.voice }); if (!saved.voice) say('Voice on') }}>
-                Read aloud: {saved.voice ? 'on' : 'off'}
-              </button>
-            </div>
-          )}
+          <div className="tally">
+            <span>{shown} of 75 drawn</span>
+            {host && (
+              <span className="sounds">
+                <button aria-pressed={saved.sounds} aria-label="Drum sound" onClick={() => { save({ sounds: !saved.sounds }); if (!saved.sounds) playDraw() }}>
+                  <Icon name="drum" />
+                </button>
+                <button aria-pressed={saved.voice} aria-label="Read aloud" onClick={() => { save({ voice: !saved.voice }); if (!saved.voice) say('Voice on') }}>
+                  <Icon name="speaker" />
+                </button>
+              </span>
+            )}
+          </div>
         </section>
       )}
 
@@ -270,18 +290,20 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
       </div>
       {choosing ? (
         <div className="b-wide picks-wrap">
-          <p className="center">Choose your card. The host starts when everyone has one.</p>
           <div className="picks">
             {choices.map(n => (
               <section className="card center" key={n}>
                 <span>Card {n}</span>
                 <Grid card={cardFor(room.code, n)} lit={[]} />
-                <button className="main" disabled={takenBySomeone.includes(n) && n !== me.card}
-                  onClick={() => { game.send({ type: 'choose', card: n }); setPicking(false) }}>Choose card {n}</button>
+                <button className="main" aria-label={`Choose card ${n}`} disabled={takenBySomeone.includes(n) && n !== me.card}
+                  onClick={() => { game.send({ type: 'choose', card: n }); setPicking(false) }}>Choose</button>
               </section>
             ))}
+            <div className="picks-more">
+              <p className="center">Choose your card. The host starts when everyone has one.</p>
+              <button onClick={game.offer}>Show 3 other cards</button>
+            </div>
           </div>
-          <button onClick={game.offer}>Show 3 other cards</button>
         </div>
       ) : card ? (
         <section className="card center b-mine">

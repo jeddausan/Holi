@@ -10,13 +10,14 @@ export interface Saved {
   snow: boolean
   sounds: boolean // the drum rattling when a number is drawn
   voice: boolean // read the called numbers out loud
+  music: boolean // carols while the app is open
   teams: Team[] // empty when charades is not played in teams
   turn: number
   givers: string // gift exchange names, one on each line
   draw: Gift[]
 }
 
-export const fresh = (): Saved => ({ name: '', raffle: '', drawn: [], snow: true, sounds: true, voice: true, teams: [], turn: 0, givers: '', draw: [] })
+export const fresh = (): Saved => ({ name: '', raffle: '', drawn: [], snow: true, sounds: true, voice: true, music: true, teams: [], turn: 0, givers: '', draw: [] })
 
 const object = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
 const text = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -35,6 +36,7 @@ export function load(storage: Pick<Storage, 'getItem'>): Saved {
       snow: raw.snow !== false,
       sounds: raw.sounds !== false,
       voice: raw.voice !== false,
+      music: raw.music !== false,
       teams,
       turn: Number.isInteger(raw.turn) && (raw.turn as number) >= 0 && (raw.turn as number) < teams.length ? (raw.turn as number) : 0,
       givers: text(raw.givers),
