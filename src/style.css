@@ -146,6 +146,25 @@ li.away { opacity: .5; }
 @keyframes swing { 10% { rotate: -8deg; } 20% { rotate: 6deg; } 30% { rotate: -3deg; } 40% { rotate: 0deg; } }
 @keyframes fade { from { opacity: 0; } }
 
+.launch { position: fixed; inset: 0; z-index: 3; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; overflow: hidden; transition: opacity .4s ease-out; }
+.launch.leaving { opacity: 0; }
+.launch canvas { position: fixed; inset: 0; pointer-events: none; }
+.launch .snow { position: fixed; z-index: 0; }
+.launch > :not(canvas, .snow) { position: relative; }
+.launch-art { width: 192px; height: 192px; }
+.launch-tree { width: 100%; height: 100%; stroke: var(--pine); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.launch-tree path { stroke-dasharray: 1; animation: trace 1.4s ease-out both; }
+.launch-tree circle { fill: var(--gold); stroke: none; transform-box: fill-box; transform-origin: center; animation: pop .4s ease-out both; }
+.launch-tree circle:nth-of-type(odd) { fill: var(--main); }
+.launch-art .hat { position: absolute; width: 72px; top: -18px; left: 46px; animation: drop .6s 1.3s ease-out both, swing 2.4s 2s ease-out infinite; }
+.launch-name { font-family: var(--title); font-size: 48px; line-height: 1.1; color: var(--main); animation: rise .5s 1.6s ease-out both; }
+.launch-wish { color: var(--pine); font-weight: 600; animation: rise .5s 2.1s ease-out both; }
+.launch-bar { width: 160px; height: 4px; margin-top: 8px; border-radius: 4px; background: var(--raise); overflow: hidden; }
+.launch-bar i { display: block; height: 100%; background: var(--main); transform-origin: left; animation: fill 5s linear both; }
+@keyframes trace { from { stroke-dashoffset: 1; } }
+@keyframes fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .launch * { animation: none !important; } .launch .launch-bar i { animation: fade .2s ease-out !important; } }
+
 @media (prefers-contrast: more) { :root { --line: #6a5a49; } }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }

@@ -23,3 +23,6 @@ Everything except live Bingo works offline once opened. English only. No account
 1. **Own web app, cards made from a code (chosen):** the link carries the game code, so every card can be rebuilt on the host's phone without any server.
 2. Live pairing between phones: called numbers would show on players' cards, but it needs a pairing service and internet.
 3. A screen inside KLÉVO: quickest to publish, but KLÉVO is for musicians.
+
+## Launch screen
+At least 5 seconds, once per launch (not on refresh or self-update): the tree draws itself, the hat drops on, the name rises, fireworks and snow. Still with Reduce Motion.

@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { countdown } from '../lib/countdown'
+import { finishLaunch, needsLaunch } from '../lib/launch'
+import { Launch } from './Launch'
 import { codeFromHash } from '../lib/bingo'
 import { Bingo } from './Bingo'
 import { useRoom } from './useRoom'
@@ -17,20 +20,22 @@ const useGame = SERVER ? useServerRoom : useRoom
 export function App() {
   const [page, arg] = useHash()
   const [saved, save] = useSaved()
-  const game = useGame() // here, so the connection stays while other screens are open
+  const game = useGame()
+  const [launching, setLaunching] = useState(() => needsLaunch(sessionStorage)) // here, so the connection stays while other screens are open
   const code = codeFromHash(arg ?? '')
   const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', secret: 'Your name draw', midnight: 'Midnight' }
   const title = page === 'card' && !code ? undefined : titles[page]
   return (
     <>
+      {launching && <Launch snow={saved.snow} done={() => { finishLaunch(sessionStorage); setLaunching(false) }} />}
       {saved.snow && <Snow />}
-      <header>
+      <header inert={launching}>
         {title ? <a className="back" href="#">‹ Home</a> : <span />}
         <h1>{title ?? <><Icon name="holly" /> Holi</>}</h1>
         <button className="snow-toggle" aria-pressed={saved.snow} aria-label="Falling snow"
           onClick={() => save({ snow: !saved.snow })}><Icon name="snowflake" /></button>
       </header>
-      <main data-page={title ? page : 'home'}>
+      <main inert={launching} data-page={title ? page : 'home'}>
         {page === 'bingo' ? <Bingo game={game} saved={saved} save={save} />
           : page === 'card' && code ? <Bingo game={game} saved={saved} save={save} invite={code} />
           : page === 'charades' ? <Charades saved={saved} save={save} />
