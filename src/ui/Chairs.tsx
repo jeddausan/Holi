@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { stopAfter } from '../lib/chairs'
-import { CAROLS, startMusic, stopMusic } from '../lib/music'
+import { startMusic, stopMusic } from '../lib/music'
 import { useAwake } from './hooks'
 import { Icon } from './icons'
 
@@ -13,7 +13,7 @@ export function Chairs() {
   const halt = () => { clearTimeout(timer.current); stopMusic() }
   const play = () => {
     halt()
-    startMusic(round % CAROLS.length, 0.35) // louder than the background music: people are moving
+    startMusic(round, 0.35) // louder than the background music: people are moving
     setRound(round + 1)
     setState('playing')
     timer.current = setTimeout(() => { stopMusic(); navigator.vibrate?.([200, 100, 200]); setState('stopped') }, stopAfter())

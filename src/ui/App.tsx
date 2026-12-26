@@ -1,4 +1,4 @@
-import { pauseMusic, startMusic, stopMusic } from '../lib/music'
+import { pauseMusic, setTunes, startMusic, stopMusic } from '../lib/music'
 import { useEffect, useState } from 'react'
 import { countdown } from '../lib/countdown'
 import { finishLaunch, needsLaunch } from '../lib/launch'
@@ -30,6 +30,7 @@ export function App() {
   const [saved, save] = useSaved()
   const game = useGame()
   const [launching, setLaunching] = useState(() => needsLaunch(sessionStorage)) // here, so the connection stays while other screens are open
+  useEffect(() => setTunes(theme.id), [theme.id]) // before the music below starts
   useMusic(saved.music && page !== 'chairs') // that game starts and stops the music itself
   const code = codeFromHash(arg ?? '')
   const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', cards: 'Greeting cards', chairs: 'Musical chairs', wheel: 'Spin the wheel', holidays: 'Holidays', wishes: 'Wishes', secret: 'Your name draw', midnight: 'Midnight' }
@@ -42,7 +43,7 @@ export function App() {
         {title ? <a className="back" href="#">‹ Home</a> : <span />}
         <h1>{title ?? <><Icon name={theme.icon} /> Holi</>}</h1>
         <div className="toggles">
-          <button className="toggle" aria-pressed={saved.music} aria-label="Christmas music" disabled={page === 'chairs'}
+          <button className="toggle" aria-pressed={saved.music} aria-label="Music" disabled={page === 'chairs'}
             onClick={() => { if (!saved.music) startMusic(); save({ music: !saved.music }) }}><Icon name="music" /></button>
           {theme.winter && <button className="toggle" aria-pressed={saved.snow} aria-label="Falling snow"
             onClick={() => save({ snow: !saved.snow })}><Icon name="snowflake" /></button>}

@@ -40,3 +40,5 @@ Musical chairs (#chairs): the carols play and stop after 7 to 22 seconds. Spin t
 Bingo keeps a list of each round's winners and names the champion. Holidays (#holidays) counts the days to each one. New Year wishes (#wishes) are typed on one phone and shown in turn on its midnight screen.
 
 The colours, greeting and header icon follow the date (src/lib/theme.ts): Christmas (September to December 29), Rizal Day, New Year, Three Kings, Valentine’s, Independence Day, Undas and an everyday look. Snow and Santa hats belong to the winter ones. `?theme=<name>` previews one. On Home only the list scrolls.
+
+Each theme has its own music (src/lib/music.ts), public domain or written for Holi. Never the national anthem (RA 8491).
