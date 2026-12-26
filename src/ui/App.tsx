@@ -15,6 +15,7 @@ import { Raffle } from './Raffle'
 import { Cards } from './Cards'
 import { HowToPlay } from './HowToPlay'
 import { Install } from './Install'
+import { Alerts, Notify } from './Alerts'
 import { helpFor } from '../lib/help'
 import { logoFor } from '../lib/theme'
 import { Wall } from './Wall'
@@ -77,6 +78,7 @@ export function App() {
           : page === 'midnight' ? <Midnight posts={party.wall?.posts} />
           : <Home theme={theme} />}
       </main>
+      {!launching && <Alerts game={game} party={party} page={page} />}
       {help && asked === page && <HowToPlay help={help} close={() => setAsked('')} />}
     </>
   )
@@ -137,6 +139,7 @@ function Home({ theme }: { theme: Theme }) {
       </nav>
       <button className="share" onClick={() => setSharing(true)}>Share Holi</button>
       <Install />
+      <Notify />
       <p className="wish"><Icon name={theme.icon} /> {theme.greeting} <Icon name={theme.icon} /></p>
       <p className="version">Version {__VERSION__}</p>
       </div>

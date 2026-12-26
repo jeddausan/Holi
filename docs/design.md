@@ -64,3 +64,4 @@ Each game has a “?” in the header: how to play, in steps with screenshots (p
 Bingo fun: players one or two numbers away are named to everyone (from their taps); four reaction faces float on every phone; each number tumbles in a drum and drops out; about one round in five is golden and pays double (play coins).
 Home has “Add to Home Screen”, with steps for the phone in hand (and the browser’s own install button where offered). It is hidden once installed.
 Each holiday has a logo (public/logo, drawn as SVG with a PNG for the Home Screen). The header, browser tab and apple-touch-icon follow the date; an icon already on a Home Screen stays as it was added.
+Notifications: a banner inside Holi, and the phone’s own notification while Holi is open but out of sight (wall messages, Bingo start, winner and host request, midnight). There is no server, so nothing reaches a closed app; a calendar file covers midnight.
