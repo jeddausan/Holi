@@ -48,3 +48,5 @@ Opening animation by theme (src/ui/Scenes.tsx): Santa for Christmas and New Year
 Bingo: a 3-2-1 before each round, "One number to go!", and a fanfare for the winner. Charades: tip to answer, and a Pinoy deck. Musical chairs: optional player names and a last one standing. Wheel: ticks, ready lists. Cards: six designs and draggable stickers. Home: Games, then Greetings and holidays, and a QR code to share the app.
 
 Musical chairs can use Holi's tunes, a song file from the phone (paused at random, never stored), or music from another app, where Holi only blows a whistle: a web page cannot pause another app.
+
+Charades covers the whole screen while playing, with its own layout for a phone on its side and a Stop button.

@@ -60,11 +60,11 @@ export function Charades({ saved, save }: { saved: Saved; save: (part: Partial<S
     </>
   )
 
-  if (now < round.start) return <div className="stage"><strong>{secondsLeft(round.start, now, 3) || 1}</strong><span>Get ready</span></div>
+  if (now < round.start) return <div className="stage play"><strong>{secondsLeft(round.start, now, 3) || 1}</strong><span>Get ready</span></div>
 
   const word = round.words[round.at]
   if (!word || !secondsLeft(round.end, now)) return (
-    <section className="card center">
+    <section className="card center result">
       <strong className="code">{round.right.length}</strong>
       <span>correct</span>
       {round.right.length > 0 && <p>{round.right.join(', ')}</p>}
@@ -79,7 +79,8 @@ export function Charades({ saved, save }: { saved: Saved; save: (part: Partial<S
     setRound({ ...round, at: round.at + 1, right: right ? [...round.right, word] : round.right })
   tipped.current = answer
   return (
-    <div className="stage">
+    <div className="stage play">
+      <button className="stop" onClick={() => setRound(null)}>Stop</button>
       <div className="hatted timer"><SantaHat />{secondsLeft(round.end, now)}</div>
       <strong key={word}>{word}</strong>
       {tilting && <span>Tip forward for correct, back to skip.</span>}

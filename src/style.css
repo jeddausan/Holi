@@ -495,3 +495,20 @@ input[type='file'] { padding: 8px; font-size: 14px; }
 }
 
 .version { text-align: center; color: var(--muted); font-size: 12px; }
+
+/* Charades while playing: the whole screen, in either direction. Held on the forehead, that is usually sideways. */
+.stage.play { position: fixed; inset: 0; z-index: 20; min-height: 0; margin: 0; max-width: none; overflow: auto; gap: 16px; background: var(--bg);
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.stage.play .stop { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); }
+.stage.play .row { width: 100%; max-width: 560px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .stage.play { justify-content: space-between; gap: 8px; }
+  .stage.play:not(:has(.row)) { justify-content: center; }
+  .stage.play .timer { font-size: 40px; padding-top: 32px; }
+  .stage.play .hatted .hat { width: 48px; top: -4px; left: -20px; }
+  .stage.play strong { font-size: clamp(40px, min(10vw, 20vh), 96px); }
+  .stage.play .row { max-width: none; }
+  .stage.play .row button { min-height: 72px; }
+  /* the score at the end */
+  .card.result { gap: 8px; }
+}
