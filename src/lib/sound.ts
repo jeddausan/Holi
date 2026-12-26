@@ -1,5 +1,8 @@
 // The sound of a Bingo drum, made on the phone: no audio files.
 import type { Rand } from './random'
+import { render } from './noise'
+
+export { crackle } from './noise'
 
 /** How long the drum shakes before the ball comes out, in milliseconds. */
 export const SHAKE = 1300
@@ -101,56 +104,15 @@ export const NOISES = [
 ] as const
 export type NoiseId = (typeof NOISES)[number]['id']
 
-/** A string of pops, quicker and quicker, and then the big one. Times are in seconds. */
-export function crackle(rand: Rand = Math.random): Hit[] {
-  const pops: Hit[] = []
-  for (let at = 0; at < 1.1; at += 0.09 - 0.05 * (at / 1.1) + rand() * 0.02) pops.push({ at, pitch: 1200 + rand() * 2400, loud: 0.5 + rand() * 0.4 })
-  return [...pops, { at: 1.3, pitch: 220, loud: 1.6 }]
-}
-
-/** A paper horn: a buzzy note that rises as it is blown, with a flutter. */
-function torotot(start: number) {
-  const tone = audio!.createOscillator(), buzz = audio!.createOscillator(), flutter = audio!.createOscillator(), depth = audio!.createGain(), gain = audio!.createGain()
-  tone.type = 'sawtooth'
-  buzz.type = 'square'
-  for (const [osc, ratio] of [[tone, 1], [buzz, 1.005]] as const) {
-    osc.frequency.setValueAtTime(330 * ratio, start)
-    osc.frequency.exponentialRampToValueAtTime(466 * ratio, start + 0.12)
-  }
-  flutter.frequency.value = 22
-  depth.gain.value = 14
-  flutter.connect(depth)
-  depth.connect(tone.frequency)
-  gain.gain.setValueAtTime(0.001, start)
-  gain.gain.exponentialRampToValueAtTime(0.22, start + 0.05)
-  gain.gain.setValueAtTime(0.22, start + 0.9)
-  gain.gain.exponentialRampToValueAtTime(0.001, start + 1.15)
-  for (const osc of [tone, buzz]) osc.connect(gain)
-  gain.connect(audio!.destination)
-  for (const osc of [tone, buzz, flutter]) { osc.start(start); osc.stop(start + 1.2) }
-}
-
 /** Call from a tap first. */
 export function playNoise(id: NoiseId) {
   wakeSound()
   if (!audio) return
-  const start = audio.currentTime + 0.02
-  if (id === 'torotot') return torotot(start)
-  if (id === 'bell') {
-    // struck three times; the upper tones are not whole multiples, which is what makes it metal
-    for (const at of [0, 0.28, 0.56]) for (const [freq, loud, length] of [[880, .25, 1.4], [2106, .12, .9], [3420, .07, .5]]) note(start + at, freq, length, loud, 'sine')
-    return
-  }
-  const noise = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.12), audio.sampleRate)
-  const data = noise.getChannelData(0)
-  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 4
-  for (const pop of crackle()) {
-    const source = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain()
-    source.buffer = noise
-    filter.type = 'lowpass'
-    filter.frequency.value = pop.pitch < 500 ? 900 : pop.pitch * 2
-    gain.gain.value = pop.loud
-    source.connect(filter).connect(gain).connect(audio.destination)
-    source.start(start + pop.at, 0, pop.pitch < 500 ? 0.12 : 0.05)
-  }
+  const samples = render(id, audio.sampleRate)
+  const buffer = audio.createBuffer(1, samples.length, audio.sampleRate)
+  buffer.getChannelData(0).set(samples)
+  const source = audio.createBufferSource()
+  source.buffer = buffer
+  source.connect(audio.destination)
+  source.start()
 }
