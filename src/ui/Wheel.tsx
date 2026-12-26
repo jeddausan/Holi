@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { names } from '../lib/raffle'
 import type { Saved } from '../lib/store'
-import { spinTo, sliceAt } from '../lib/wheel'
+import { playBeep, playTicks, wakeSound } from '../lib/sound'
+import { sliceAt, spinTo, tickTimes, WHEEL_LISTS } from '../lib/wheel'
 
 const MOST = 16
 const COLOURS = ['#a8232c', '#1f5e3f', '#c8912e']
@@ -25,7 +26,9 @@ export function Wheel({ saved, save }: { saved: Saved; save: (part: Partial<Save
     const landed = items[sliceAt(to, items.length)]
     setTurned(to); setSpinning(true); setResult('')
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    timer.current = setTimeout(() => { setSpinning(false); setResult(landed); navigator.vibrate?.(120) }, still ? 300 : 4100)
+    wakeSound()
+    if (!still) playTicks(tickTimes(turned, to, items.length, 4))
+    timer.current = setTimeout(() => { setSpinning(false); setResult(landed); playBeep(true); navigator.vibrate?.(120) }, still ? 300 : 4100)
   }
   // three colours in turn, but the last slice must not match the first
   const colour = (i: number) => (i === items.length - 1 && i % 3 === 0 && i > 0 ? COLOURS[1] : COLOURS[i % 3])
@@ -54,6 +57,15 @@ export function Wheel({ saved, save }: { saved: Saved; save: (part: Partial<Save
         {items.length < 2 && <span>Type at least two things below.</span>}
       </section>
       <section className="card">
+        <span>Ready lists</span>
+        <div className="choices" role="group" aria-label="Ready lists">
+          {Object.entries(WHEEL_LISTS).map(([name, list]) => (
+            <button key={name} aria-pressed={saved.wheel === list} disabled={spinning} onClick={() => {
+              const typed = saved.wheel.trim() && !Object.values(WHEEL_LISTS).includes(saved.wheel)
+              if (!typed || confirm('Replace your list with this one?')) { save({ wheel: list }); setResult('') }
+            }}>{name}</button>
+          ))}
+        </div>
         <label htmlFor="wheel-items">Dares or names, one on each line (up to {MOST})</label>
         <textarea id="wheel-items" rows={9} value={saved.wheel} disabled={spinning}
           onChange={e => { save({ wheel: e.target.value }); setResult('') }} />

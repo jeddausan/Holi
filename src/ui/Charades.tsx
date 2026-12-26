@@ -1,14 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DECKS } from '../lib/charades'
 import { secondsLeft } from '../lib/countdown'
 import { shuffle } from '../lib/random'
+import { allowMotion } from '../lib/shake'
+import { tiltDetector } from '../lib/tilt'
 import type { Saved } from '../lib/store'
 import { addPoints, nextTurn } from '../lib/teams'
 import { useAwake, useNow } from './hooks'
 import { Icon, SantaHat, type IconName } from './icons'
 import { Scoreboard } from './Teams'
 
-const ICONS: Record<string, IconName> = { 'Christmas and New Year': 'tree', Animals: 'paw', Actions: 'mask', Food: 'cake' }
+const ICONS: Record<string, IconName> = { 'Christmas and New Year': 'tree', Animals: 'paw', Actions: 'mask', Food: 'cake', Pinoy: 'star' }
 
 type Round = { words: string[]; at: number; start: number; end: number; right: string[] }
 
@@ -19,10 +21,29 @@ export function Charades({ saved, save }: { saved: Saved; save: (part: Partial<S
   const now = useNow().getTime()
   const [round, setRound] = useState<Round | null>(null)
 
+  const [tilting, setTilting] = useState(false)
   const play = (deck: string) => {
+    void allowMotion().then(setTilting) // asked from the tap, as an iPhone requires
     const start = Date.now() + 3000
     setRound({ words: shuffle(DECKS[deck]), at: 0, start, end: start + 60_000, right: [] })
   }
+
+  // tipping the phone answers, so nobody has to find a button on their forehead
+  const tipped = useRef((_: boolean) => {})
+  const live = !!round && now >= round.start && !!round.words[round.at] && !!secondsLeft(round.end, now)
+  useEffect(() => {
+    if (!live || !tilting) return
+    const feel = tiltDetector()
+    // an iPhone reports gravity the other way round
+    const sign = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? -1 : 1
+    const move = (e: DeviceMotionEvent) => {
+      const z = e.accelerationIncludingGravity?.z
+      const said = z == null ? null : feel(z * sign)
+      if (said) { navigator.vibrate?.(said === 'correct' ? 60 : [30, 40, 30]); tipped.current(said === 'correct') }
+    }
+    addEventListener('devicemotion', move)
+    return () => removeEventListener('devicemotion', move)
+  }, [live, tilting])
 
   if (!round) return (
     <>
@@ -56,10 +77,12 @@ export function Charades({ saved, save }: { saved: Saved; save: (part: Partial<S
 
   const answer = (right: boolean) =>
     setRound({ ...round, at: round.at + 1, right: right ? [...round.right, word] : round.right })
+  tipped.current = answer
   return (
     <div className="stage">
       <div className="hatted timer"><SantaHat />{secondsLeft(round.end, now)}</div>
       <strong key={word}>{word}</strong>
+      {tilting && <span>Tip forward for correct, back to skip.</span>}
       <div className="row">
         <button onClick={() => answer(false)}>Skip</button>
         <button className="main" onClick={() => answer(true)}>Correct</button>

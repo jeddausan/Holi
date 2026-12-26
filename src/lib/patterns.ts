@@ -47,6 +47,12 @@ export function winningCells(card: number[][], called: readonly number[], id: st
   return patternById(id)?.masks.find(mask => mask.every(i => have.has(card[i % 5][Math.floor(i / 5)]))) ?? null
 }
 
+/** How many more numbers this card needs for the pattern. */
+export function toGo(card: number[][], marked: readonly number[], id: string): number {
+  const have = new Set([0, ...marked])
+  return Math.min(25, ...(patternById(id)?.masks ?? []).map(mask => mask.filter(i => !have.has(card[i % 5][Math.floor(i / 5)])).length))
+}
+
 /** Draws from a bag of all patterns, so none comes back until each was played. */
 export function nextPattern(bag: readonly string[], last: string, rand: Rand = Math.random): { pattern: string; bag: string[] } {
   let rest = [...bag]

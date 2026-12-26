@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react'
 import { cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
 import { callLine, winLine } from '../lib/call'
 import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
-import { patternById, winningCells, type Pattern } from '../lib/patterns'
+import { patternById, winningCells, type Pattern, toGo } from '../lib/patterns'
 import { type Room, champions } from '../lib/room'
 import { hushMusic } from '../lib/music'
-import { playDraw, SHAKE } from '../lib/sound'
+import { playBeep, playDraw, playFanfare, SHAKE, wakeSound } from '../lib/sound'
 import type { Saved } from '../lib/store'
 import { useAwake } from './hooks'
 import { Fireworks } from './Midnight'
@@ -138,6 +138,20 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
     return () => clearTimeout(id)
   }, [room.called.length])
   const [auto, setAuto] = useState(false)
+  // 3, 2, 1 on every phone as a round begins
+  const [count, setCount] = useState(0)
+  const before = useRef(room.phase)
+  useEffect(() => {
+    const began = before.current === 'lobby' && room.phase === 'playing'
+    before.current = room.phase
+    if (began) setCount(3)
+  }, [room.phase])
+  useEffect(() => {
+    if (!count) return
+    if (host && saved.sounds) playBeep(count === 1)
+    const id = setTimeout(() => setCount(count - 1), 800)
+    return () => clearTimeout(id)
+  }, [count])
   const draw = () => {
     if (saved.sounds) { hushMusic(); playDraw() }
     game.send({ type: 'draw' })
@@ -146,7 +160,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   const [shaking, setShaking] = useState(false)
   const shaken = useRef(() => {})
   shaken.current = () => {
-    if (!host || room.phase !== 'playing' || rolling || room.called.length === 75 || game.status !== 'on') return
+    if (!host || room.phase !== 'playing' || count || rolling || room.called.length === 75 || game.status !== 'on') return
     navigator.vibrate?.(60)
     draw()
   }
@@ -169,16 +183,25 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   const going = auto && host && room.phase === 'playing' && room.called.length < 75
   useEffect(() => { if (auto && !going) setAuto(false) }, [going])
   useEffect(() => {
-    if (!going || rolling || game.status !== 'on') return
+    if (!going || count || rolling || game.status !== 'on') return
     const id = setTimeout(draw, AUTO_PAUSE)
     return () => clearTimeout(id)
-  }, [going, rolling, shown, game.status, saved.sounds])
+  }, [going, count, rolling, shown, game.status, saved.sounds])
   const nameOf = (seat: number) => room.players.find(p => p.seat === seat)?.name ?? ''
 
   const card = me.card === null ? null : cardFor(room.code, me.card)
   const marks = me.marks ?? []
   const tap = (n: number) => game.send({ type: 'mark', number: n })
 
+  const left = card && room.phase === 'playing' && me.staked ? toGo(card, marks, room.pattern) : 99
+  useEffect(() => { if (left === 1) navigator.vibrate?.([80, 60, 80]) }, [left === 1])
+  const iWon = room.winners.some(w => w.seat === me.seat)
+  useEffect(() => {
+    if (!room.winners.length || !saved.sounds || !(host || iWon)) return
+    hushMusic()
+    playFanfare()
+    if (iWon) navigator.vibrate?.([200, 100, 200, 100, 400])
+  }, [room.winners.length])
   const winnersKey = room.winners.map(w => `${room.round}-${w.seat}`).join()
   const showWinner = room.phase === 'won' && seen !== winnersKey
 
@@ -228,7 +251,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
         </section>
       )}
 
-      <div className="side">
+      <div className="side" onPointerUp={wakeSound}>
       <section className="card b-code">
         <HowToWin key={room.pattern} pattern={pattern} />
         <strong className="pot">{room.phase === 'lobby' ? `You have ${me.coins} coins` : `Pot: ${potOf(room)} coins`}</strong>
@@ -243,7 +266,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
           </div>
           {host && room.phase === 'playing' && (
             <div className="draws">
-              <button className="main" onClick={draw} disabled={rolling || room.called.length === 75}>
+              <button className="main" onClick={draw} disabled={!!count || rolling || room.called.length === 75}>
                 {rolling ? 'Shaking…' : room.called.length === 75 ? 'All drawn' : 'Draw'}
               </button>
               <button aria-pressed={auto} disabled={room.called.length === 75}
@@ -346,6 +369,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
         </div>
       ) : card ? (
         <section className="card center b-mine">
+          {left === 1 && <strong className="one-left" role="status">One number to go!</strong>}
           <div className="mine-top">
             <span>Your card {me.card}</span>
             {room.phase === 'lobby' && <button onClick={() => setPicking(true)}>Change card</button>}
@@ -371,6 +395,12 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
         </section>
       )}
 
+      {!!count && (
+        <div className="overlay stage countdown" role="status">
+          <span>Get ready</span>
+          <strong key={count}>{count}</strong>
+        </div>
+      )}
       {invite && (
         <div className="overlay stage" role="dialog" aria-modal="true" aria-label="QR code">
           <span>Point your camera here to join</span>

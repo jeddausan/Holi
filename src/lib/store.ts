@@ -20,9 +20,10 @@ export interface Saved {
   card: Card // the greeting card being written; its photo is never saved
   wheel: string // what is on the wheel, one on each line
   wishes: string // New Year wishes, one on each line
+  chairs: string // who plays musical chairs, one on each line
 }
 
-export const fresh = (): Saved => ({ name: '', raffle: '', drawn: [], snow: true, sounds: true, voice: true, music: true, teams: [], turn: 0, givers: '', draw: [], card: { design: 'tree', message: '', from: '' }, wheel: DARES, wishes: '' })
+export const fresh = (): Saved => ({ name: '', raffle: '', drawn: [], snow: true, sounds: true, voice: true, music: true, teams: [], turn: 0, givers: '', draw: [], card: { design: 'tree', message: '', from: '' }, wheel: DARES, wishes: '', chairs: '' })
 
 const object = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
 const text = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -48,6 +49,7 @@ export function load(storage: Pick<Storage, 'getItem'>): Saved {
       draw,
       wheel: typeof raw.wheel === 'string' ? raw.wheel : DARES,
       wishes: text(raw.wishes).slice(0, 2000),
+      chairs: text(raw.chairs).slice(0, 2000),
       card: { design: designById(text(object(raw.card).design)).id, message: text(object(raw.card).message).slice(0, MESSAGE_MAX), from: text(object(raw.card).from).slice(0, 30) },
     }
   } catch {

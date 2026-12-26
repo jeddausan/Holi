@@ -3,7 +3,7 @@
 export const MESSAGE_MAX = 160
 export const W = 1080, H = 1350
 
-export type DesignId = 'tree' | 'santa' | 'newyear' | 'holly'
+export type DesignId = 'tree' | 'santa' | 'newyear' | 'holly' | 'parol' | 'hearts'
 type Design = { id: DesignId; name: string; heading: string; message: string; paper: string; ink: string; accent: string }
 
 export const DESIGNS: Design[] = [
@@ -11,7 +11,17 @@ export const DESIGNS: Design[] = [
   { id: 'santa', name: 'Santa hat', heading: 'Ho ho ho!', message: 'May your stocking be full and your table be fuller.', paper: '#a8232c', ink: '#fffaf0', accent: '#f4d58a' },
   { id: 'newyear', name: 'Fireworks', heading: 'Happy New Year', message: 'Here is to a bright, healthy and lucky year ahead!', paper: '#14213d', ink: '#fffaf0', accent: '#f4d58a' },
   { id: 'holly', name: 'Holly', heading: 'Happy Holidays', message: 'Thinking of you this season. Maligayang Pasko!', paper: '#1f5e3f', ink: '#fffaf0', accent: '#f4d58a' },
+  { id: 'parol', name: 'Parol', heading: 'Maligayang Pasko', message: 'May your home be bright this Christmas, like a parol in the window.', paper: '#2a1b4d', ink: '#fffaf0', accent: '#f4d58a' },
+  { id: 'hearts', name: 'Hearts', heading: 'With love', message: 'Just to say you are loved, today and every day.', paper: '#fdf2f2', ink: '#7a2f5c', accent: '#a81f4a' },
 ]
+
+export const STICKERS = ['🎅', '🎄', '⭐', '❤️', '🎁', '🎉', '🔔', '😂']
+export type Sticker = { kind: string; x: number; y: number }
+export const STICKER_SIZE = 150
+
+/** The topmost sticker under a point, or -1. */
+export const stickerAt = (stickers: Sticker[], x: number, y: number) =>
+  stickers.findLastIndex(s => Math.hypot(s.x - x, s.y - y) < STICKER_SIZE * 0.65)
 
 export const designById = (id: string) => DESIGNS.find(d => d.id === id) ?? DESIGNS[0]
 
@@ -62,6 +72,23 @@ const ART: Record<DesignId, (c: CanvasRenderingContext2D) => void> = {
       }
     }
   },
+  parol: c => {
+    const points = (r: number, inner: number) => Array.from({ length: 10 }, (_, i) => {
+      const a = i * Math.PI / 5 - Math.PI / 2, d = i % 2 ? inner : r
+      return `${i ? 'L' : 'M'}${Math.cos(a) * d} ${Math.sin(a) * d}`
+    }).join('') + 'Z'
+    c.strokeStyle = '#f4d58a'; c.lineWidth = 10
+    c.beginPath(); c.arc(0, 0, 165, 0, Math.PI * 2); c.stroke()
+    shape(c, points(165, 70), '#e86a73')
+    shape(c, points(95, 42), '#f4d58a')
+    circle(c, 0, 0, 24, '#fffaf0')
+    for (const x of [-90, 90]) for (let i = 0; i < 5; i++) circle(c, x + Math.sin(i) * 6, 145 + i * 16, 8 - i, '#8fd3b0')
+  },
+  hearts: c => {
+    const heart = 'M0 90C-150 -15 -105 -135 -36 -114C-12 -108 0 -84 0 -72C0 -84 12 -108 36 -114C105 -135 150 -15 0 90Z'
+    shape(c, heart, '#a81f4a')
+    for (const [x, y, s] of [[-170, 70, 0.3], [165, -90, 0.38], [150, 90, 0.22]] as const) { c.save(); c.translate(x, y); c.scale(s, s); shape(c, heart, '#d4798f'); c.restore() }
+  },
   holly: c => {
     const leaf = 'M0 0C40 -75 90 -30 120 -75C135 -20 185 -35 215 0C185 35 135 20 120 75C90 30 40 75 0 0Z'
     for (const turn of [-160, -20]) {
@@ -76,7 +103,7 @@ const ART: Record<DesignId, (c: CanvasRenderingContext2D) => void> = {
 
 export type Card = { design: DesignId; message: string; from: string }
 
-export function drawCard(c: CanvasRenderingContext2D, card: Card, photo?: CanvasImageSource & { width: number; height: number }) {
+export function drawCard(c: CanvasRenderingContext2D, card: Card, photo?: CanvasImageSource & { width: number; height: number }, stickers: Sticker[] = []) {
   const d = designById(card.design)
   c.fillStyle = d.paper; c.fillRect(0, 0, W, H)
   c.strokeStyle = d.accent; c.lineWidth = 8; c.strokeRect(36, 36, W - 72, H - 72)
@@ -108,4 +135,8 @@ export function drawCard(c: CanvasRenderingContext2D, card: Card, photo?: Canvas
     const from = `From ${card.from.trim()}`
     c.fillStyle = d.accent; fit(52, 700, from, title); c.fillText(from, W / 2, H - 90)
   }
+  c.textBaseline = 'middle'
+  c.font = `${STICKER_SIZE}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
+  c.fillStyle = '#000'
+  for (const s of stickers) c.fillText(s.kind, s.x, s.y)
 }

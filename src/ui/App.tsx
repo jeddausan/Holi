@@ -14,6 +14,7 @@ import { Snow } from './Snow'
 import { Midnight } from './Midnight'
 import { Raffle } from './Raffle'
 import { Cards } from './Cards'
+import { Qr } from './Qr'
 import type { Theme } from '../lib/theme'
 import { useTheme } from './useTheme'
 import { Chairs } from './Chairs'
@@ -53,7 +54,7 @@ export function App() {
         {page === 'bingo' ? <Bingo game={game} saved={saved} save={save} />
           : page === 'card' && code ? <Bingo game={game} saved={saved} save={save} invite={code} />
           : page === 'charades' ? <Charades saved={saved} save={save} />
-          : page === 'chairs' ? <Chairs />
+          : page === 'chairs' ? <Chairs saved={saved} save={save} />
           : page === 'wheel' ? <Wheel saved={saved} save={save} />
           : page === 'holidays' ? <Holidays />
           : page === 'wishes' ? <Wishes saved={saved} save={save} />
@@ -86,6 +87,7 @@ function useMusic(on: boolean) {
 }
 
 function Home({ theme }: { theme: Theme }) {
+  const [sharing, setSharing] = useState(false)
   const c = countdown(useNow())
   const units = [['days', c.days], ['hours', c.hours], ['min', c.minutes], ['sec', c.seconds]] as const
   return (
@@ -104,7 +106,7 @@ function Home({ theme }: { theme: Theme }) {
         )}
         <span className="more"><Icon name="fireworks" /> Open the midnight screen</span>
       </a>
-      <h2>Games and greetings</h2>
+      <h2>Games</h2>
       <div className="home-list">
       <nav>
         <Tile href="#bingo" icon="bingo" name="Bingo" about="Live on everyone's phone" />
@@ -113,14 +115,41 @@ function Home({ theme }: { theme: Theme }) {
         <Tile href="#chairs" icon="chair" name="Musical chairs" about="Sit down when the music stops" />
         <Tile href="#wheel" icon="wheel" name="Spin the wheel" about="Dares, or who goes next" />
         <Tile href="#gifts" icon="gift" name="Gift exchange" about="Secretly draw who gives to whom" />
+      </nav>
+      <h2>Greetings and holidays</h2>
+      <nav>
         <Tile href="#cards" icon="card" name="Greeting cards" about="Make one and send it" />
         <Tile href="#wishes" icon="star" name="New Year wishes" about="They appear at midnight" />
         <Tile href="#holidays" icon="bell" name="Holidays" about="Days left to each one" />
       </nav>
+      <button className="share" onClick={() => setSharing(true)}>Share Holi</button>
       <p className="wish"><Icon name={theme.icon} /> {theme.greeting} <Icon name={theme.icon} /></p>
       <p className="version">Version {__VERSION__}</p>
       </div>
+      {sharing && <ShareApp close={() => setSharing(false)} />}
     </>
+  )
+}
+
+function ShareApp({ close }: { close: () => void }) {
+  const link = location.href.split(/[?#]/)[0]
+  const [copied, setCopied] = useState('')
+  const send = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Holi', url: link })
+      else { await navigator.clipboard.writeText(link); setCopied('Link copied.') }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setCopied(link)
+    }
+  }
+  return (
+    <div className="overlay stage" role="dialog" aria-modal="true" aria-label="Share Holi">
+      <span>Point a camera here to open Holi</span>
+      <Qr text={link} />
+      <button onClick={send}>Send the link</button>
+      {copied && <span role="status">{copied}</span>}
+      <button className="main" autoFocus onClick={close}>Done</button>
+    </div>
   )
 }
 
