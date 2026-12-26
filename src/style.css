@@ -376,10 +376,8 @@ input[type='file'] { padding: 8px; font-size: 14px; }
 /* Midnight: the party wall's messages under the clock */
 .stage.with-wall { min-height: 40dvh; gap: 16px; }
 .quotes { container-type: size; position: relative; height: 46dvh; min-height: 260px; overflow: hidden; grid-column: 1 / -1; width: 100%; max-width: 640px; justify-self: center; }
-.quotes blockquote { position: absolute; top: 0; width: 64%; margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--card, #fffdf8); box-shadow: var(--lift); text-align: center;
-  animation: quote-fall 11s linear both; }
-.quotes p { font-family: var(--title); font-size: 16px; overflow-wrap: anywhere; }
-.quotes cite { font-style: normal; font-size: 12px; color: var(--pine); font-weight: 600; }
+.quotes p { position: absolute; top: 0; width: 64%; margin: 0; text-align: center; font-family: var(--title); font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; animation: quote-fall 11s linear both; }
+.quotes b { color: var(--pine); }
 @keyframes quote-fall {
   from { opacity: 0; transform: translate(0, -20px) rotate(-2deg); }
   10% { opacity: 1; }
@@ -388,8 +386,8 @@ input[type='file'] { padding: 8px; font-size: 14px; }
   to { opacity: 0; transform: translate(-4px, calc(100cqh - 72px)) rotate(-2deg); }
 }
 .wall-list { width: 100%; max-width: 640px; justify-self: center; grid-column: 1 / -1; }
-.wall-list p { font-size: 16px; overflow-wrap: anywhere; border-top: 1px solid var(--line); padding-top: 8px; }
-.wall-list b { display: block; color: var(--pine); font-size: 14px; }
+.wall-list p { font-size: 16px; overflow-wrap: anywhere; text-align: center; }
+.wall-list b { color: var(--pine); }
 
 /* Holidays and wishes */
 .holiday { flex-direction: row; align-items: center; gap: 16px; }

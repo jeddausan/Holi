@@ -28,10 +28,7 @@ export function Quotes({ posts }: { posts: Post[] }) {
       {falling.map(q => {
         const post = posts.find(p => p.id === q.id) // a deleted message goes at once
         return post && (
-          <blockquote key={q.key} style={{ left: `${LANES[q.key % LANES.length]}%` }}>
-            <p>“{post.text}”</p>
-            <cite>{post.name}</cite>
-          </blockquote>
+          <p key={q.key} style={{ left: `${LANES[q.key % LANES.length]}%` }}><b>{post.name}:</b> “{post.text}”</p>
         )
       })}
     </div>

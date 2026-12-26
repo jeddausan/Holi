@@ -37,9 +37,8 @@ export function Midnight({ wishes, posts = [] }: { wishes: string; posts?: Post[
     </div>
     {posts.length > 0 && !still && <Quotes posts={posts} />}
     {posts.length > 0 && still && (
-      <section className="card wall-list" aria-label="Messages from the party wall">
-        <strong>Messages ({posts.length})</strong>
-        {[...posts].reverse().map(p => <p key={p.id}><b>{p.name}</b> {p.text}</p>)}
+      <section className="wall-list" aria-label="Messages from the party wall">
+        {[...posts].reverse().map(p => <p key={p.id}><b>{p.name}:</b> “{p.text}”</p>)}
       </section>
     )}
     </>
