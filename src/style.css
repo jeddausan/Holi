@@ -724,3 +724,16 @@ header::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: -
 @keyframes jump { 30% { transform: scale(1.35) rotate(-12deg); } }
 main[data-page='noise'] > * { grid-column: 1 / -1; }
 @media (prefers-reduced-motion: reduce) { .noises .jump { animation: none; } }
+
+/* narrow phones: a title never touches the buttons, and stays on one line */
+@media (max-width: 419px) {
+  header:not(.with-help):has(.back) { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 4px; }
+  header:not(.with-help):has(.back) h1 { font-size: 17px; justify-content: center; text-align: center; }
+}
+@media (max-width: 359px) {
+  header { padding-inline: 8px; }
+  header:has(.back) h1, header.with-help h1 { font-size: 15px; }
+  .back { font-size: 14px; }
+  header .toggle { width: 40px; }
+}
+.winner { text-wrap: balance; }

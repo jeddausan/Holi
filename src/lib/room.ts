@@ -168,3 +168,19 @@ export function readAction(raw: unknown): Action | null {
   if (a.type === 'react' && typeof a.face === 'number') return { type: 'react', face: a.face }
   return null
 }
+
+/** A room from the host, or null if the screens could not show it. */
+export function readRoom(raw: unknown): Room | null {
+  const r = raw as Room | null
+  const int = Number.isInteger
+  const text = (v: unknown) => typeof v === 'string'
+  const list = (v: unknown, fine: (item: any) => boolean) => Array.isArray(v) && v.every(fine)
+  const winner = (w: any) => !!w && int(w.seat) && text(w.name)
+  const fine = !!r && text(r.code) && ['lobby', 'playing', 'won'].includes(r.phase) && int(r.round) && text(r.pattern)
+    && list(r.bag, text) && list(r.called, int) && int(r.caller) && (r.asking === null || int(r.asking)) && int(r.bet)
+    && list(r.players, p => winner(p) && (p.card === null || int(p.card)) && typeof p.online === 'boolean' && list(p.marks, int) && int(p.coins) && int(p.staked))
+    && list(r.winners, w => winner(w) && int(w.card))
+    && (r.past === undefined || list(r.past, p => !!p && int(p.round) && text(p.pattern) && list(p.winners, winner)))
+    && (r.cheer === undefined || (!!r.cheer && int(r.cheer.id) && int(r.cheer.seat) && int(r.cheer.face)))
+  return fine ? r : null
+}

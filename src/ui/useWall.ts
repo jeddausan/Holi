@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DataConnection } from 'peerjs'
 import { cleanCode } from '../lib/bingo'
-import { joinHub, openHub, type Link } from '../lib/net'
+import { joinHub, mayHello, openHub, type Link } from '../lib/net'
 import { addPost, deletePost, HOST, join, newWall, readAction, readWall, removeMember, setMember, type Wall, type WallAction } from '../lib/wall'
 
 const SESSION = 'holi.wall'
@@ -82,6 +82,7 @@ export function useWall() {
     const m = raw as { t?: string; key?: unknown; name?: unknown; action?: unknown }
     const keys = session.current!.keys!
     if (m?.t === 'hello' && typeof m.key === 'string' && typeof m.name === 'string') {
+      if (!mayHello(people.current, c, keys, m.key)) return
       let now = session.current!.wall!
       let id = Object.hasOwn(keys, m.key) ? keys[m.key] : 0
       if (id && now.members.find(x => x.id === id)?.removed) { link.current?.send({ t: 'removed' }, c); return }

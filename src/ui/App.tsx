@@ -30,8 +30,6 @@ import { Holidays } from './Season'
 import { Wheel } from './Wheel'
 import { useHash, useNow, useSaved } from './hooks'
 
-// Set when the app is built: with a game server, use it; without, the phones connect to each other.
-
 export function App() {
   const [page, arg] = useHash()
   const theme = useTheme()

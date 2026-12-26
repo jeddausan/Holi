@@ -19,13 +19,22 @@ async function makePeer(id?: string): Promise<Peer> {
 export type Link = { send: (message: unknown, to?: DataConnection) => void; close: () => void }
 type HubEvents = { message: (from: DataConnection, message: unknown) => void; gone: (who: DataConnection) => void; problem: (text: string) => void }
 
+/** One connection holds one seat, so a single phone cannot fill the room with new keys. */
+export function mayHello<C>(seats: Map<C, number>, c: C, keys: Record<string, number>, key: string) {
+  const held = seats.get(c)
+  return held === undefined || (Object.hasOwn(keys, key) && keys[key] === held)
+}
+
 /** The phone that made the room. Everyone else connects to it. */
 export async function openHub(code: string, on: HubEvents, kind: Kind = 'bingo'): Promise<Link> {
   const peer = await makePeer(peerName(code, kind))
   const seen = new Map<DataConnection, number>()
   const drop = (c: DataConnection) => { if (seen.delete(c)) { c.close(); on.gone(c) } }
+  let troubled = false
+  const recovered = () => { if (troubled) { troubled = false; on.problem('') } }
+  peer.on('open', recovered) // fires again after a reconnect
   peer.on('connection', c => {
-    c.on('open', () => seen.set(c, Date.now()))
+    c.on('open', () => { seen.set(c, Date.now()); recovered() })
     c.on('data', m => {
       seen.set(c, Date.now())
       if ((m as { t?: string })?.t !== 'ping') on.message(c, m)
@@ -37,6 +46,7 @@ export async function openHub(code: string, on: HubEvents, kind: Kind = 'bingo')
   let retry: ReturnType<typeof setTimeout> | undefined
   peer.on('error', e => {
     if (e.type === 'peer-unavailable') return
+    troubled = true
     on.problem(OFFLINE)
   })
   peer.on('disconnected', () => { retry = setTimeout(() => { if (!peer.destroyed) peer.reconnect() }, 3000) })

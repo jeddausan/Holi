@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { DataConnection } from 'peerjs'
 import { cardChoices, cleanCode } from '../lib/bingo'
 import { withCoins } from '../lib/coins'
-import { joinHub, openHub, type Link } from '../lib/net'
-import { act, addPlayer, newRoom, OWNER, readAction, reclaimHost, setOnline, type Action, type Room } from '../lib/room'
+import { joinHub, mayHello, openHub, type Link } from '../lib/net'
+import { act, addPlayer, newRoom, OWNER, readAction, readRoom, reclaimHost, setOnline, type Action, type Room } from '../lib/room'
 
 const SESSION = 'holi.room'
 const HALF_DAY = 12 * 3600_000
@@ -91,6 +91,7 @@ export function useRoom(): Game {
     const m = raw as { t?: string; key?: unknown; name?: unknown; action?: unknown }
     const hub = session.current!.hub!
     if (m?.t === 'hello' && typeof m.key === 'string' && typeof m.name === 'string') {
+      if (!mayHello(seats.current, c, hub.keys, m.key)) return
       let n = Object.hasOwn(hub.keys, m.key) ? hub.keys[m.key] : 0
       let next = hub.room
       if (!n) {
@@ -156,9 +157,11 @@ export function useRoom(): Game {
       try {
         const opened = await joinHub(s.code, {
           message: raw => {
-            const m = raw as { t?: string; room?: Room; you?: number; text?: string }
+            const m = raw as { t?: string; room?: unknown; you?: number; text?: string }
             if (turn.current !== mine) return
-            if (m.t === 'state' && m.room && typeof m.you === 'number') { write({ ...s, at: Date.now() }); setRoom(m.room); setSeat(m.you); setNote('') }
+            const got = m.t === 'state' ? readRoom(m.room) : null
+            if (got && typeof m.you === 'number') { write({ ...s, at: Date.now() }); setRoom(got); setSeat(m.you); setNote('') }
+            else if (m.t === 'state') setNote('Could not read the game. Reload Holi on both phones.')
             else if (m.t === 'note' && typeof m.text === 'string') setNote(m.text)
           },
           lost: () => { if (turn.current === mine) { setStatus('lost'); setNote('Connection lost. Trying again…'); void follow(s, false) } },
