@@ -51,3 +51,7 @@ Musical chairs can use Holi's tunes, a song file from the phone (paused at rando
 
 Charades covers the whole screen while playing, with its own layout for a phone on its side and a Stop button.
 On a phone held sideways (landscape, under 560px tall) every game uses two columns.
+
+Party wall (src/lib/wall.ts, src/ui/useWall.ts): the host makes a wall and sends its link. Members stay until they leave
+or the host removes them. The host's phone keeps the wall, so new messages move only while it is open; members keep a
+copy to read. A removed person's messages stay unless the host deletes them. No database.

@@ -365,6 +365,14 @@ input[type='file'] { padding: 8px; font-size: 14px; }
 .k-preview canvas.movable { touch-action: none; cursor: grab; }
 .share { flex: none; align-self: center; }
 
+/* Party wall */
+.post p { overflow-wrap: anywhere; font-size: 16px; }
+.post small { color: var(--muted); }
+.post button { align-self: flex-end; min-height: 40px; }
+.member { display: flex; align-items: center; gap: 8px; }
+.member span { flex: 1; overflow-wrap: anywhere; }
+.member button { min-height: 40px; }
+
 /* Holidays and wishes */
 .holiday { flex-direction: row; align-items: center; gap: 16px; }
 .holiday > b { flex: 0 0 72px; text-align: center; font-family: var(--title); font-size: 28px; line-height: 1.1; color: var(--main); }
@@ -474,7 +482,7 @@ input[type='file'] { padding: 8px; font-size: 14px; }
   [data-page='cards'] .k-preview canvas { max-height: 62vh; }
   [data-page='cards'] > .card { align-self: start; }
 
-  [data-page='chairs'] { display: flex; flex-direction: column; max-width: 640px; }
+  [data-page='chairs'], [data-page='wall'] { display: flex; flex-direction: column; max-width: 640px; }
 
   /* Raffle: the draw on the left, the names beside it */
   [data-page='raffle'] > :nth-child(1) { grid-area: 1 / 1; justify-content: center; min-height: 320px; gap: 24px; }

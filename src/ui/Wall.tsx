@@ -1,0 +1,101 @@
+import { useEffect, useRef, useState } from 'react'
+import type { Saved } from '../lib/store'
+import { HOST, TEXT_MAX } from '../lib/wall'
+import { useAwake } from './hooks'
+import { Qr } from './Qr'
+import type { PartyWall } from './useWall'
+
+type Props = { party: PartyWall; saved: Saved; save: (part: Partial<Saved>) => void; invite?: string }
+
+export function Wall({ party, saved, save, invite }: Props) {
+  const { wall, you, code, online, hosting, note } = party
+  const [text, setText] = useState('')
+  const [qr, setQr] = useState(false)
+  const [sent, setSent] = useState('')
+  useAwake() // a locked host phone would take the wall away from everyone
+  const name = saved.name.trim()
+  const link = `${location.href.split('#')[0]}#wall/${code}`
+  // the box empties only once the message is on the wall, so a refused one is not lost
+  const mine = wall?.posts.findLast(p => p.by === you)?.id
+  const before = useRef(mine)
+  useEffect(() => { if (mine !== before.current) { before.current = mine; setText('') } }, [mine])
+
+  const other = !!invite && invite !== code
+  if (!code || other) return (
+    <>
+      <section className="card">
+        <label htmlFor="w-name">Your name</label>
+        <input id="w-name" maxLength={20} autoComplete="nickname" value={saved.name} onChange={e => save({ name: e.target.value })} />
+      </section>
+      <section className="card">
+        {invite
+          ? <button className="main" disabled={!name} onClick={() => {
+              if (code && !confirm(hosting ? 'Joining closes your own wall. Continue?' : 'Leave your current wall and join this one?')) return
+              party.join(invite, name)
+              location.hash = 'wall'
+            }}>Join wall {invite}</button>
+          : <button className="main" disabled={!name} onClick={() => party.create(name)}>Create a wall</button>}
+        {!name && <span>Type your name first.</span>}
+        {note && <p role="status" className="bad">{note}</p>}
+      </section>
+    </>
+  )
+
+  const invitePeople = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Join my Holi party wall', url: link })
+      else { await navigator.clipboard.writeText(link); setSent('Link copied.') }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setSent(link)
+    }
+  }
+  const members = wall?.members.filter(m => !m.removed) ?? []
+  return (
+    <>
+      {note && <p className="card bad" role="status">{note}</p>}
+      <section className="card">
+        <strong>Wall {code}</strong>
+        {hosting && (
+          <div className="row2">
+            <button className="main" onClick={invitePeople}>Send the link</button>
+            <button onClick={() => setQr(true)}>QR code</button>
+          </div>
+        )}
+        {sent && <span role="status">{sent}</span>}
+        <label htmlFor="w-text">Your message</label>
+        <textarea id="w-text" rows={3} maxLength={TEXT_MAX} value={text} onChange={e => setText(e.target.value)} />
+        <button className="main" disabled={!online || !wall || !text.trim()} onClick={() => party.send({ type: 'post', text })}>Post</button>
+      </section>
+      {wall && [...wall.posts].reverse().map(p => (
+        <section className="card post" key={p.id}>
+          <strong>{p.by === you ? 'You' : p.name}</strong>
+          <p>{p.text}</p>
+          <small>{new Date(p.at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</small>
+          {(hosting || p.by === you) && <button disabled={!online} onClick={() => { if (confirm('Delete this message?')) party.send({ type: 'delete', id: p.id }) }}>Delete</button>}
+        </section>
+      ))}
+      {wall && (
+        <section className="card">
+          <strong>Members ({members.length})</strong>
+          {members.map(m => (
+            <div className="member" key={m.id}>
+              <span>{m.id === you ? `${m.name} (you)` : m.name}</span>
+              <small>{m.id === HOST ? 'Host' : m.online ? '' : 'Away'}</small>
+              {hosting && m.id !== HOST && <button onClick={() => { if (confirm(`Remove ${m.name} from the wall?`)) party.send({ type: 'remove', member: m.id }) }}>Remove</button>}
+            </div>
+          ))}
+        </section>
+      )}
+      <button className="b-leave" onClick={() => { if (confirm(hosting ? 'Close the wall? All its messages will be deleted.' : 'Leave this wall?')) party.leave() }}>
+        {hosting ? 'Close the wall' : 'Leave the wall'}
+      </button>
+      {qr && (
+        <div className="overlay stage" role="dialog" aria-modal="true" aria-label="QR code">
+          <span>Point your camera here to join</span>
+          <Qr text={link} />
+          <button className="main" autoFocus onClick={() => setQr(false)}>Done</button>
+        </div>
+      )}
+    </>
+  )
+}

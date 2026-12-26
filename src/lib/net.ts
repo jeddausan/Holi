@@ -4,7 +4,8 @@ import type { DataConnection, Peer } from 'peerjs'
 /** Only for tests: a pairing server on this computer. */
 const LOCAL: string = import.meta.env.VITE_PEER_SERVER ?? ''
 const options = () => (LOCAL ? { host: LOCAL.split(':')[0], port: Number(LOCAL.split(':')[1]), path: '/', secure: false } : {})
-const peerName = (code: string) => `holi-bingo-${code}`
+const peerName = (code: string, kind: Kind) => `holi-${kind}-${code}`
+export type Kind = 'bingo' | 'wall'
 const BEAT = 4000, QUIET = 20_000
 
 export const NOBODY = 'No game is open with that code. Check the code, and that the other phone still has Holi open.'
@@ -19,8 +20,8 @@ export type Link = { send: (message: unknown, to?: DataConnection) => void; clos
 type HubEvents = { message: (from: DataConnection, message: unknown) => void; gone: (who: DataConnection) => void; problem: (text: string) => void }
 
 /** The phone that made the room. Everyone else connects to it. */
-export async function openHub(code: string, on: HubEvents): Promise<Link> {
-  const peer = await makePeer(peerName(code))
+export async function openHub(code: string, on: HubEvents, kind: Kind = 'bingo'): Promise<Link> {
+  const peer = await makePeer(peerName(code, kind))
   const seen = new Map<DataConnection, number>()
   const drop = (c: DataConnection) => { if (seen.delete(c)) { c.close(); on.gone(c) } }
   peer.on('connection', c => {
@@ -57,7 +58,7 @@ export async function openHub(code: string, on: HubEvents): Promise<Link> {
 }
 
 /** A phone that joins. `lost` fires once; the caller decides whether to try again. */
-export async function joinHub(code: string, on: { message: (m: unknown) => void; lost: () => void }): Promise<Link> {
+export async function joinHub(code: string, on: { message: (m: unknown) => void; lost: () => void }, kind: Kind = 'bingo'): Promise<Link> {
   const peer = await makePeer()
   return new Promise((ok, no) => {
     let done = false, joined = false, heard = Date.now()
@@ -68,7 +69,7 @@ export async function joinHub(code: string, on: { message: (m: unknown) => void;
     const limit = setTimeout(() => fail(NOBODY), 15000)
     peer.on('error', e => (joined ? lost() : fail(e.type === 'peer-unavailable' ? NOBODY : OFFLINE)))
     peer.on('open', () => {
-      const c = peer.connect(peerName(code), { reliable: true })
+      const c = peer.connect(peerName(code, kind), { reliable: true })
       c.on('open', () => {
         joined = true; heard = Date.now(); clearTimeout(limit)
         beat = setInterval(() => { if (Date.now() - heard > QUIET) lost(); else void c.send({ t: 'ping' }) }, BEAT)

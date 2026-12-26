@@ -14,6 +14,8 @@ import { Snow } from './Snow'
 import { Midnight } from './Midnight'
 import { Raffle } from './Raffle'
 import { Cards } from './Cards'
+import { Wall } from './Wall'
+import { useWall } from './useWall'
 import { Qr } from './Qr'
 import type { Theme } from '../lib/theme'
 import { useTheme } from './useTheme'
@@ -30,11 +32,12 @@ export function App() {
   const theme = useTheme()
   const [saved, save] = useSaved()
   const game = useGame()
+  const party = useWall() // here too, so the wall stays up while other screens are open
   const [launching, setLaunching] = useState(() => needsLaunch(sessionStorage)) // here, so the connection stays while other screens are open
   useEffect(() => setTunes(theme.id), [theme.id]) // before the music below starts
   useMusic(saved.music && page !== 'chairs') // that game starts and stops the music itself
   const code = codeFromHash(arg ?? '')
-  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', cards: 'Greeting cards', chairs: 'Musical chairs', wheel: 'Spin the wheel', holidays: 'Holidays', wishes: 'Wishes', secret: 'Your name draw', midnight: 'Midnight' }
+  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', cards: 'Greeting cards', chairs: 'Musical chairs', wheel: 'Spin the wheel', holidays: 'Holidays', wishes: 'Wishes', wall: 'Party wall', secret: 'Your name draw', midnight: 'Midnight' }
   const title = page === 'card' && !code ? undefined : titles[page]
   return (
     <>
@@ -58,6 +61,7 @@ export function App() {
           : page === 'wheel' ? <Wheel saved={saved} save={save} />
           : page === 'holidays' ? <Holidays />
           : page === 'wishes' ? <Wishes saved={saved} save={save} />
+          : page === 'wall' ? <Wall party={party} saved={saved} save={save} invite={codeFromHash(arg ?? '') || undefined} />
           : page === 'cards' ? <Cards saved={saved} save={save} />
           : page === 'gifts' ? <Gifts saved={saved} save={save} />
           : page === 'secret' ? <Secret key={arg} code={arg ?? ''} />
@@ -118,6 +122,7 @@ function Home({ theme }: { theme: Theme }) {
       </nav>
       <h2>Greetings and holidays</h2>
       <nav>
+        <Tile href="#wall" icon="chat" name="Party wall" />
         <Tile href="#cards" icon="card" name="Greeting cards" />
         <Tile href="#wishes" icon="star" name="New Year wishes" />
         <Tile href="#holidays" icon="bell" name="Holidays" />
