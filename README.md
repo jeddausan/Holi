@@ -7,3 +7,5 @@ Live: https://jeddausan.github.io/Holi/
     npm install
     npm test
     npm run build   # the site is in dist/
+
+**Greeting cards:** pick a design, write a message, add a photo, then share or save the picture.

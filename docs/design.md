@@ -32,3 +32,5 @@ On a phone, the pattern, the bet or draw button and your card fit one screen wit
 "Auto" draws a number every few seconds until someone wins. Old carols (public domain), made on the phone, play after the first tap; the note button turns them off.
 
 The host can turn on "Shake to draw" (phone icon); an iPhone asks permission first.
+
+Greeting cards (#cards): four designs, a message, a name and an optional photo, drawn on a canvas at 1080 by 1350 and shared or saved as a picture. The photo is never stored or sent anywhere by the app.

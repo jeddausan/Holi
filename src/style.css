@@ -301,6 +301,13 @@ li.away { opacity: .5; }
   .b-mine .tap-help { display: none; }
 }
 
+/* Greeting cards: the card as it will be sent, then what goes on it. */
+.k-preview canvas { width: 100%; max-width: 360px; max-height: 58dvh; object-fit: contain; border-radius: 12px; box-shadow: var(--lift); }
+.k-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 360px; }
+.k-actions button { padding: 8px; }
+.k-designs { grid-template-columns: 1fr 1fr; }
+input[type='file'] { padding: 8px; font-size: 14px; }
+
 /* Choosing on a phone: three small cards and the "others" button, two by two, on one screen. */
 @media (max-width: 599px) {
   body:has(.picks) header { min-height: 48px; }
@@ -335,7 +342,7 @@ li.away { opacity: .5; }
   .units b { font-size: 72px; line-height: 1; }
   .units small { font-size: 14px; }
   .greeting { font-size: 48px !important; }
-  [data-page='home'] nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  [data-page='home'] nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
   [data-page='home'] .tile { flex-direction: column; text-align: center; padding: 32px 24px; }
   [data-page='home'] .tile .badge { width: 72px; height: 72px; }
   [data-page='home'] .tile .badge .icon { width: 40px; height: 40px; }
@@ -369,6 +376,9 @@ li.away { opacity: .5; }
   [data-page='charades'] > nav { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
   [data-page='charades'] .tile { padding: 32px; }
   .stage .row { max-width: 560px; }
+
+  [data-page='cards'] .k-preview canvas { max-height: 62vh; }
+  [data-page='cards'] > .card { align-self: start; }
 
   /* Raffle: the draw on the left, the names beside it */
   [data-page='raffle'] > :nth-child(1) { grid-area: 1 / 1; justify-content: center; min-height: 320px; gap: 24px; }

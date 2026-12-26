@@ -13,6 +13,7 @@ import { Icon, SantaHat, type IconName } from './icons'
 import { Snow } from './Snow'
 import { Midnight } from './Midnight'
 import { Raffle } from './Raffle'
+import { Cards } from './Cards'
 import { useHash, useNow, useSaved } from './hooks'
 
 // Set when the app is built: with a game server, use it; without, the phones connect to each other.
@@ -25,7 +26,7 @@ export function App() {
   const [launching, setLaunching] = useState(() => needsLaunch(sessionStorage)) // here, so the connection stays while other screens are open
   useMusic(saved.music)
   const code = codeFromHash(arg ?? '')
-  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', secret: 'Your name draw', midnight: 'Midnight' }
+  const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', cards: 'Greeting cards', secret: 'Your name draw', midnight: 'Midnight' }
   const title = page === 'card' && !code ? undefined : titles[page]
   return (
     <>
@@ -45,6 +46,7 @@ export function App() {
         {page === 'bingo' ? <Bingo game={game} saved={saved} save={save} />
           : page === 'card' && code ? <Bingo game={game} saved={saved} save={save} invite={code} />
           : page === 'charades' ? <Charades saved={saved} save={save} />
+          : page === 'cards' ? <Cards saved={saved} save={save} />
           : page === 'gifts' ? <Gifts saved={saved} save={save} />
           : page === 'secret' ? <Secret key={arg} code={arg ?? ''} />
           : page === 'raffle' ? <Raffle saved={saved} save={save} />
@@ -91,12 +93,13 @@ function Home() {
         )}
         <span className="more"><Icon name="fireworks" /> Open the midnight screen</span>
       </a>
-      <h2>Party games</h2>
+      <h2>Games and greetings</h2>
       <nav>
         <Tile href="#bingo" icon="bingo" name="Bingo" about="Live on everyone's phone" />
         <Tile href="#charades" icon="mask" name="Charades" about="Guess the word on your forehead" />
         <Tile href="#raffle" icon="ticket" name="Raffle" about="Draw names, one at a time" />
         <Tile href="#gifts" icon="gift" name="Gift exchange" about="Secretly draw who gives to whom" />
+        <Tile href="#cards" icon="card" name="Greeting cards" about="Make one and send it" />
       </nav>
       <p className="wish"><Icon name="tree" /> Merry Christmas and a happy New Year <Icon name="bell" /></p>
       <p className="version">Version {__VERSION__}</p>
