@@ -5,7 +5,7 @@ Only live Bingo is multiplayer. The player's phone that creates a game keeps it 
 
 | Finding | Risk | With the server |
 |---|---|---|
-| The room, with scores, drawn numbers and winners, sits in that phone's localStorage | Its owner can edit any result | The server holds it |
+| The room, with coins, drawn numbers and winners, sits in that phone's localStorage | Its owner can edit any result | The server holds it |
 | Numbers are drawn with `Math.random` on a phone | The draw can be chosen | Server draws with secure randomness |
 | Players accept whatever state that phone sends | Nothing can be checked | Phones only send requests |
 | A player's key is chosen by the phone and seen by the room phone | It could be reused to act as them | Server issues a random token, sent only to its owner |
@@ -39,4 +39,4 @@ Raffle, gift draw, charades and the countdown run on one phone and are not compe
 
 ## Decided
 - Host: Render (`render.yaml`).
-- Points are only awarded to winners; nothing is staked.
+- Play coins are bet into a pot as before; they have no money value.

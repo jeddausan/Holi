@@ -1,10 +1,11 @@
 import { cardFor, isCardNumber } from './bingo'
+import { balance, BETS, purse, roundBet, START, USUAL } from './coins'
 import { nextPattern, winningCells } from './patterns'
 import type { Rand } from './random'
 
 // The rules of a live game. Only the phone that made the room runs them; the others are told the result.
 
-export type Player = { seat: number; name: string; card: number | null; online: boolean; marks: number[]; points: number }
+export type Player = { seat: number; name: string; card: number | null; online: boolean; marks: number[]; coins: number; staked: number }
 export type Winner = { seat: number; name: string; card: number }
 export type Room = {
   code: string
@@ -17,30 +18,30 @@ export type Room = {
   asking: number | null // a seat that wants to be host
   players: Player[]
   winners: Winner[]
+  bet: number // the host's bet for each round
 }
 export type Action =
   | { type: 'choose'; card: number }
+  | { type: 'bet'; amount: number }
   | { type: 'mark'; number: number }
   | { type: 'start' } | { type: 'draw' } | { type: 'next' } | { type: 'ask' }
   | { type: 'answer'; accept: boolean }
 
 export const OWNER = 1
-/** Points for each winner of a round. They are only ever given, never put in or taken. */
-export const PRIZE = 10
 export const MOST_PLAYERS = 40
 const cleanName = (name: string) => name.replace(/\s+/g, ' ').trim().slice(0, 20)
 
 export function newRoom(code: string, name: string, rand: Rand = Math.random): Room {
   return {
     code, phase: 'lobby', round: 1, ...nextPattern([], '', rand), called: [], caller: OWNER, asking: null,
-    players: [{ seat: OWNER, name: cleanName(name) || 'Host', card: null, online: true, marks: [], points: 0 }], winners: [],
+    players: [{ seat: OWNER, name: cleanName(name) || 'Host', card: null, online: true, marks: [], ...purse() }], winners: [], bet: USUAL,
   }
 }
 
 export function addPlayer(room: Room, name: string): Room | string {
   if (room.players.length >= MOST_PLAYERS) return 'This game is full.'
   const seat = room.players.length + 1
-  return { ...room, players: [...room.players, { seat, name: cleanName(name) || `Player ${seat}`, card: null, online: true, marks: [], points: 0 }] }
+  return { ...room, players: [...room.players, { seat, name: cleanName(name) || `Player ${seat}`, card: null, online: true, marks: [], ...purse() }] }
 }
 
 export function setOnline(room: Room, seat: number, online: boolean): Room {
@@ -50,9 +51,6 @@ export function setOnline(room: Room, seat: number, online: boolean): Room {
     asking: !online && room.asking === seat ? null : room.asking,
   }
 }
-
-/** Fills in the points of a game saved by an older version. */
-export const withPoints = (room: Room): Room => ({ ...room, players: room.players.map(p => ({ ...p, points: p.points ?? 0 })) })
 
 /** Gives the draw back to the room phone if the host is still away. */
 export const reclaimHost = (room: Room): Room =>
@@ -70,11 +68,22 @@ export function act(room: Room, seat: number, action: Action, rand: Rand = Math.
       if (!isCardNumber(action.card)) return 'That is not a card.'
       if (room.players.some(p => p.seat !== seat && p.card === action.card)) return 'Someone else has that card. Choose another.'
       return { ...room, players: room.players.map(p => (p.seat === seat ? { ...p, card: action.card } : p)) }
+    case 'bet':
+      if (!host || room.phase !== 'lobby') return 'Only the host sets the bet, before a round.'
+      if (!BETS.includes(action.amount)) return 'That is not a bet.'
+      if (roundBet({ ...room, bet: action.amount }) !== action.amount) return 'Someone does not have that many coins.'
+      return { ...room, bet: action.amount }
     case 'start': {
       if (!host || room.phase !== 'lobby') return 'Only the host can start.'
       const waiting = room.players.filter(p => p.online && p.card === null)
       if (waiting.length) return `Still choosing a card: ${waiting.map(p => p.name).join(', ')}.`
-      return { ...room, phase: 'playing' }
+      // Only phones that are here pay, and only those who paid can play the round.
+      const bet = roundBet(room)
+      const players = room.players.map(p => {
+        const staked = p.online && p.card !== null ? Math.min(bet, p.coins) : 0
+        return { ...p, staked, coins: p.coins - staked }
+      })
+      return { ...room, players, phase: 'playing' }
     }
     case 'draw': {
       if (!host || room.phase !== 'playing') return 'Only the host can draw, during a round.'
@@ -84,7 +93,7 @@ export function act(room: Room, seat: number, action: Action, rand: Rand = Math.
     }
     case 'mark': {
       if (room.phase === 'lobby') return 'The round has not started.'
-      if (me.card === null) return 'You join in the next round.'
+      if (me.card === null || !me.staked) return 'You join in the next round.'
       const card = cardFor(room.code, me.card)
       const n = action.number
       if (!n || !card.flat().includes(n)) return 'That number is not on your card.'
@@ -94,16 +103,16 @@ export function act(room: Room, seat: number, action: Action, rand: Rand = Math.
       const players = room.players.map(p => (p.seat === seat ? { ...p, marks } : p))
       // The tap that completes the pattern wins: there is nothing else to press.
       if (room.winners.some(w => w.seat === seat) || !winningCells(card, marks, room.pattern)) return { ...room, players }
-      return {
-        ...room, players: players.map(p => (p.seat === seat ? { ...p, points: p.points + PRIZE } : p)),
-        phase: 'won', winners: [...room.winners, { seat, name: me.name, card: me.card }],
-      }
+      return { ...room, players, phase: 'won', winners: [...room.winners, { seat, name: me.name, card: me.card }] }
     }
     case 'next':
       if (!host || room.phase !== 'won') return 'Only the host can start the next round, after a winner.'
       return {
         ...room, ...nextPattern(room.bag, room.pattern, rand), phase: 'lobby', round: room.round + 1, called: [], winners: [],
-        players: room.players.map(p => ({ ...p, marks: [] })),
+        players: room.players.map(p => {
+          const coins = balance(room, p.seat)
+          return { ...p, marks: [], staked: 0, coins: coins < BETS[0] ? START : coins }
+        }),
       }
     case 'ask':
       if (host) return 'You are the host.'
@@ -119,6 +128,7 @@ export function readAction(raw: unknown): Action | null {
   if (!raw || typeof raw !== 'object') return null
   const a = raw as Record<string, unknown>
   if (a.type === 'start' || a.type === 'draw' || a.type === 'next' || a.type === 'ask') return { type: a.type }
+  if (a.type === 'bet' && typeof a.amount === 'number') return { type: 'bet', amount: a.amount }
   if (a.type === 'mark' && typeof a.number === 'number') return { type: 'mark', number: a.number }
   if (a.type === 'choose' && typeof a.card === 'number') return { type: 'choose', card: a.card }
   if (a.type === 'answer' && typeof a.accept === 'boolean') return { type: 'answer', accept: a.accept }

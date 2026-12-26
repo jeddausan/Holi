@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
 import { accent, callLine, pickVoice, winLine } from '../lib/call'
+import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
 import { patternById, winningCells, type Pattern } from '../lib/patterns'
-import { PRIZE, type Room } from '../lib/room'
+import { type Room } from '../lib/room'
 import { playDraw, SHAKE } from '../lib/sound'
 import type { Saved } from '../lib/store'
 import { useAwake } from './hooks'
@@ -200,7 +201,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
       <div className="side">
       <section className="card b-code">
         <HowToWin key={room.pattern} pattern={pattern} />
-        <strong className="pot">You have {me.points} points</strong>
+        <strong className="pot">{room.phase === 'lobby' ? `You have ${me.coins} coins` : `Pot: ${potOf(room)} coins`}</strong>
         <span>Round {room.round} · Game {room.code} · Host: {host ? 'you' : nameOf(room.caller)}</span>
       </section>
 
@@ -230,21 +231,28 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
 
       {room.phase === 'lobby' && (
         <section className="card b-start">
+          <strong>Everyone bets {roundBet(room)} coins</strong>
+          {host && (
+            <div className="choices bets" role="group" aria-label="Bet for everyone">
+              {BETS.map(n => <button key={n} aria-pressed={roundBet(room) === n} disabled={roundBet({ ...room, bet: n }) !== n} onClick={() => game.send({ type: 'bet', amount: n })}>{n}</button>)}
+            </div>
+          )}
+          {roundBet(room) < room.bet && <span>The bet is lower this round because someone is short of coins.</span>}
           {host
             ? <button className="main" disabled={room.players.some(p => p.online && p.card === null)} onClick={() => game.send({ type: 'start' })}>Start the game</button>
             : <p>Waiting for {nameOf(room.caller)} to start.</p>}
           {room.players.some(p => p.online && p.card === null) && <span>Waiting for everyone to choose a card.</span>}
-          <span>Winning a round earns {PRIZE} points. Points are only for fun: they have no money value.</span>
+          <span>Play coins have no money value. They cannot be bought or cashed.</span>
         </section>
       )}
 
       <section className="card b-players">
-        <strong>Players ({room.players.filter(p => p.online).length}) · points</strong>
+        <strong>Players ({room.players.filter(p => p.online).length}) · coins</strong>
         <ul>
-          {[...room.players].sort((a, b) => b.points - a.points).map(p => (
+          {[...room.players].sort((a, b) => balance(room, b.seat) - balance(room, a.seat)).map(p => (
             <li key={p.seat} className={p.online ? '' : 'away'}>
               <span>{p.name}{p.seat === me.seat ? ' (you)' : ''}</span>
-              <span className="purse"><b>{p.points}</b><small>{!p.online ? 'Away' : p.seat === room.caller ? 'Host' : p.card ? 'Ready' : 'Choosing'}</small></span>
+              <span className="purse"><b>{balance(room, p.seat)}</b><small>{!p.online ? 'Away' : p.seat === room.caller ? 'Host' : p.card ? 'Ready' : 'Choosing'}</small></span>
             </li>
           ))}
         </ul>
@@ -285,7 +293,9 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
           <Grid card={card} lit={marks} toggle={room.phase === 'lobby' ? undefined : tap} />
           {room.phase === 'lobby' ? <>
             <button onClick={() => setPicking(true)}>Change card</button>
-          </> : <span>Tap each number on your card after it is drawn. You win as soon as your taps make the pattern.</span>}
+          </> : <span>{me.staked
+            ? 'Tap each number on your card after it is drawn. You win as soon as your taps make the pattern.'
+            : 'You were away when this round started. You are in the next one.'}</span>}
         </section>
       ) : (
         <section className="card center b-mine"><p>This round has started. You choose a card for the next one.</p></section>
@@ -316,7 +326,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
           <Fireworks />
           <span>Bingo! {pattern.name}</span>
           <strong>{room.winners.map(w => (w.seat === me.seat ? 'You win!' : w.name)).join(' & ')}</strong>
-          <p className="pot">{room.winners.map(w => `${w.name} +${PRIZE}`).join(' · ')} points</p>
+          <p className="pot">{room.winners.map(w => `${w.name} +${prize(room, w.seat)}`).join(' · ')} coins</p>
           {room.winners.map(w => {
             const theirs = cardFor(room.code, w.card)
             return (

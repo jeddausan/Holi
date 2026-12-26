@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DataConnection } from 'peerjs'
 import { cardChoices, cleanCode } from '../lib/bingo'
+import { withCoins } from '../lib/coins'
 import { joinHub, openHub, type Link } from '../lib/net'
-import { act, addPlayer, newRoom, OWNER, readAction, reclaimHost, setOnline, withPoints, type Action, type Room } from '../lib/room'
+import { act, addPlayer, newRoom, OWNER, readAction, reclaimHost, setOnline, type Action, type Room } from '../lib/room'
 
 const SESSION = 'holi.room'
 const HALF_DAY = 12 * 3600_000
@@ -113,7 +114,7 @@ export function useRoom(): Game {
     const mine = turn.current
     session.current = s
     write(s)
-    s.hub!.room = withPoints(s.hub!.room)
+    s.hub!.room = withCoins(s.hub!.room)
     setSeat(OWNER); setRoom(s.hub!.room); setStatus('connecting'); setNote('')
     for (;;) {
       try {
