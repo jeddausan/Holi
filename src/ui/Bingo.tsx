@@ -40,16 +40,18 @@ function HowToWin({ pattern }: { pattern: Pattern }) {
   )
 }
 
-/** `lit` holds numbers; `win` holds squares (row * 5 + column) to ring. */
-function Grid({ card, lit, win, toggle }: { card: number[][]; lit: number[]; win?: number[]; toggle?: (n: number) => void }) {
+/** `lit` holds tapped numbers, `hint` drawn ones; `win` holds squares (row * 5 + column) to ring. */
+function Grid({ card, lit, hint, win, toggle }: { card: number[][]; lit: number[]; hint?: number[]; win?: number[]; toggle?: (n: number) => void }) {
   return (
     <div className="bingo">
       {LETTERS.map(l => <b key={l}>{l}</b>)}
       {[0, 1, 2, 3, 4].flatMap(r => card.map((col, c) => {
         const n = col[r]
         const on = n === 0 || lit.includes(n)
+        const waiting = !on && !!hint?.includes(n) // drawn, but the player has not tapped it yet
         return (
-          <button key={`${c}-${r}`} className={(on ? 'on' : '') + (win?.includes(r * 5 + c) ? ' win' : '')}
+          <button key={`${c}-${r}`} className={(on ? 'on' : '') + (waiting ? ' hint' : '') + (win?.includes(r * 5 + c) ? ' win' : '')}
+            aria-label={waiting ? `${n}, drawn, tap it` : undefined}
             disabled={!toggle || n === 0} aria-pressed={on} onClick={() => toggle?.(n)}>
             {n === 0 ? '★' : n}
           </button>
@@ -281,11 +283,11 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
       ) : card ? (
         <section className="card center b-mine">
           <span>Your card {me.card}</span>
-          <Grid card={card} lit={marks} toggle={room.phase === 'lobby' ? undefined : tap} />
+          <Grid card={card} lit={marks} hint={room.phase === 'playing' ? called : undefined} toggle={room.phase === 'lobby' ? undefined : tap} />
           {room.phase === 'lobby' ? <>
             <button onClick={() => setPicking(true)}>Change card</button>
           </> : <span>{me.staked
-            ? 'Tap each number on your card after it is drawn. You win as soon as your taps make the pattern.'
+            ? 'A gold glow means that number was drawn. Tap it. You win as soon as your taps make the pattern.'
             : 'You were away when this round started. You are in the next one.'}</span>}
         </section>
       ) : (

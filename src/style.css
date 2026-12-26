@@ -123,6 +123,10 @@ p.center { text-align: center; }
 .giver button { flex: 1; padding: 8px; font-size: 14px; }
 .enter, .picks-wrap { display: flex; flex-direction: column; gap: 16px; }
 .bingo button.win { box-shadow: 0 0 0 3px var(--gold); }
+/* drawn but not tapped yet: a gold ring that breathes until it is. Only the ring moves, so the square is easy to hit. */
+.bingo button.hint { position: relative; background: #ffe9b0; box-shadow: inset 0 0 0 3px var(--gold); }
+.bingo button.hint::after { content: ''; position: absolute; inset: -3px; border: 2px solid var(--gold); border-radius: inherit; pointer-events: none; animation: hint 1.2s ease-out infinite; }
+@keyframes hint { from { opacity: 1; transform: scale(.92); } to { opacity: 0; transform: scale(1.14); } }
 ul { list-style: none; padding: 0; }
 .bets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-self: stretch; }
 .pot { color: var(--pine); font-weight: 700; }
@@ -249,6 +253,7 @@ li.away { opacity: .5; }
   .hat, .tile .badge .icon { animation: none !important; }
   button:active:enabled, a.card:active { transform: none; }
   main > *, .ball, .stage strong, .winner, .board i.on, .bingo button.on { animation: fade .2s ease-out !important; }
+  .bingo button.hint::after { animation: none !important; opacity: 0; }
 }
 
 /* Laptops and tablets held wide. The phone layout above stays as it is. */
