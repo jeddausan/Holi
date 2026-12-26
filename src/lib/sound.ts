@@ -84,3 +84,12 @@ export function playTicks(times: number[]) {
   if (!audio) return
   for (const t of times) note(audio.currentTime + 0.05 + t, 1500, 0.03, 0.2, 'square')
 }
+
+/** A referee's whistle, for stopping music that Holi is not playing. */
+export function playWhistle() {
+  if (!audio) return
+  const now = audio.currentTime + 0.02
+  for (const [at, length] of [[0, 0.35], [0.45, 0.9]]) {
+    for (let t = 0; t < length; t += 0.04) note(now + at + t, t % 0.08 < 0.04 ? 2350 : 2150, 0.06, 0.5, 'square') // the warble
+  }
+}

@@ -46,3 +46,5 @@ Each theme has its own music (src/lib/music.ts), public domain or written for Ho
 Opening animation by theme (src/ui/Scenes.tsx): Santa for Christmas and New Year (7 s); 5.5 s for Three Kings, Rizal Day (book and quill), Valentine’s (beating heart), Independence Day (sun and stars), Undas (candles, no fireworks) and everyday (balloons from a gift).
 
 Bingo: a 3-2-1 before each round, "One number to go!", and a fanfare for the winner. Charades: tip to answer, and a Pinoy deck. Musical chairs: optional player names and a last one standing. Wheel: ticks, ready lists. Cards: six designs and draggable stickers. Home: Games, then Greetings and holidays, and a QR code to share the app.
+
+Musical chairs can use Holi's tunes, a song file from the phone (paused at random, never stored), or music from another app, where Holi only blows a whistle: a web page cannot pause another app.
