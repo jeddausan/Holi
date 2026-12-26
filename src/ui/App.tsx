@@ -13,6 +13,8 @@ import { Snow } from './Snow'
 import { Midnight } from './Midnight'
 import { Raffle } from './Raffle'
 import { Cards } from './Cards'
+import { HowToPlay } from './HowToPlay'
+import { helpFor } from '../lib/help'
 import { Wall } from './Wall'
 import { useWall } from './useWall'
 import { QrScreen } from './QrScreen'
@@ -35,6 +37,8 @@ export function App() {
   const [launching, setLaunching] = useState(() => needsLaunch(sessionStorage)) // here, so the connection stays while other screens are open
   useEffect(() => setTunes(theme.id), [theme.id]) // before the music below starts
   const code = codeFromHash(arg ?? '')
+  const help = helpFor(page)
+  const [asked, setAsked] = useState('') // the screen whose instructions are open, so leaving it closes them
   // a guest has joined, or is about to join, someone else's game or wall and hosts neither
   const guest = !game.hosted && !party.hosting && (!!game.code || !!party.code || ((page === 'card' || page === 'wall') && !!code))
   const music = musicOn(saved, guest)
@@ -45,10 +49,11 @@ export function App() {
     <>
       {launching && <Launch theme={theme} snow={saved.snow && theme.winter} done={() => { finishLaunch(sessionStorage); setLaunching(false) }} />}
       {saved.snow && theme.winter && <Snow />}
-      <header inert={launching}>
+      <header inert={launching} className={help ? 'with-help' : undefined}>
         {title ? <a className="back" href="#">‹ Home</a> : <span />}
         <h1>{title ?? <><Icon name={theme.icon} /> Holi</>}</h1>
         <div className="toggles">
+          {help && <button className="toggle help-q" aria-label="How to play" onClick={() => setAsked(page)}>?</button>}
           <button className="toggle" aria-pressed={music} aria-label="Music" disabled={page === 'chairs'}
             onClick={() => { if (!music) startMusic(); save(guest ? { guestMusic: !music } : { music: !music }) }}><Icon name="music" /></button>
           {theme.winter && <button className="toggle" aria-pressed={saved.snow} aria-label="Falling snow"
@@ -70,6 +75,7 @@ export function App() {
           : page === 'midnight' ? <Midnight posts={party.wall?.posts} />
           : <Home theme={theme} />}
       </main>
+      {help && asked === page && <HowToPlay help={help} close={() => setAsked('')} />}
     </>
   )
 }

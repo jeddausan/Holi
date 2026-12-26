@@ -60,3 +60,4 @@ Under the Midnight countdown, party wall messages fall one after another like sn
 The host names the wall; people join by its link, QR code or 6-character code.
 New Year wishes and the separate game server were removed: the party wall covers the first, and the second was never switched on.
 The opening animation can be skipped by tapping. Music starts off on a guest's phone. The party wall's messages can be saved as a text file.
+Each game has a “?” in the header: how to play, in steps with screenshots (public/help). Retake them when a game's screen changes.

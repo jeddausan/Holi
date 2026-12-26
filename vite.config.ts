@@ -12,7 +12,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg,webp}'] },
       manifest: {
         name: 'Holi', short_name: 'Holi',
         description: 'Bingo, charades, raffle and a New Year countdown. Works offline.',
