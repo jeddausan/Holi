@@ -4,10 +4,12 @@ import { names } from '../lib/raffle'
 import type { Post } from '../lib/wall'
 import { useAwake, useNow } from './hooks'
 import { SantaHat } from './icons'
+import { Quotes } from './Quotes'
 
 export function Midnight({ wishes, posts = [] }: { wishes: string; posts?: Post[] }) {
   useAwake()
   const now = useNow()
+  const [still] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches) // then a plain list
   const [preview, setPreview] = useState(0) // end time of a 10 second test run
   const real = countdown(now)
   const test = preview ? secondsLeft(preview, now.getTime(), 10) : null
@@ -33,7 +35,8 @@ export function Midnight({ wishes, posts = [] }: { wishes: string; posts?: Post[
         {preview ? 'Back to the real countdown' : 'Try it with 10 seconds'}
       </button>
     </div>
-    {posts.length > 0 && (
+    {posts.length > 0 && !still && <Quotes posts={posts} />}
+    {posts.length > 0 && still && (
       <section className="card wall-list" aria-label="Messages from the party wall">
         <strong>Messages ({posts.length})</strong>
         {[...posts].reverse().map(p => <p key={p.id}><b>{p.name}</b> {p.text}</p>)}

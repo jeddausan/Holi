@@ -55,4 +55,5 @@ On a phone held sideways (landscape, under 560px tall) every game uses two colum
 Party wall (src/lib/wall.ts, src/ui/useWall.ts): the host makes a wall and sends its link. Members stay until they leave
 or the host removes them. The host's phone keeps the wall, so new messages move only while it is open; members keep a
 copy to read. A removed person's messages stay unless the host deletes them. No database.
-The Midnight screen lists every party wall message under the countdown.
+Under the Midnight countdown, party wall messages fall one after another like snow, as quotes, and fade out
+(a plain list with Reduce Motion).

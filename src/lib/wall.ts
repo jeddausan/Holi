@@ -62,3 +62,12 @@ export function readWall(raw: unknown): Wall | null {
     && w.posts.every(p => Number.isInteger(p?.id) && Number.isInteger(p.by) && typeof p.name === 'string' && typeof p.text === 'string' && Number.isFinite(p.at))
   return fine ? w : null
 }
+
+/** The next message to show: the one shown least, oldest first. `seen` counts the showings and is updated. */
+export function nextQuote(posts: Post[], seen: Map<number, number>): Post | undefined {
+  const times = (p: Post) => seen.get(p.id) ?? 0
+  const next = posts.reduce<Post | undefined>((best, p) => (!best || times(p) < times(best) ? p : best), undefined)
+  // a newcomer counts as up to date, so it is not repeated until the others have had their turn
+  if (next) seen.set(next.id, times(next) ? times(next) + 1 : Math.max(1, ...posts.map(times)))
+  return next
+}

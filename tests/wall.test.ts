@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { addPost, deletePost, join, newWall, readAction, readWall, removeMember, TEXT_MAX, type Wall } from '../src/lib/wall'
+import { addPost, deletePost, join, newWall, nextQuote, readAction, readWall, removeMember, TEXT_MAX, type Wall } from '../src/lib/wall'
 
 const ok = <T,>(x: T | string): T => { if (typeof x === 'string') throw new Error(x); return x }
 const two = () => ok(join(newWall('ABC234', 'Jed'), 'Ana')).wall
@@ -50,4 +50,13 @@ test('nonsense from another phone is ignored', () => {
   for (const bad of [null, {}, { type: 'post', text: 5 }, { type: 'delete', id: 'a' }, { type: 'nuke' }]) expect(readAction(bad)).toBeNull()
   expect(readWall(two())).toEqual(two())
   for (const bad of [null, {}, { code: 'A', members: 1, posts: [] }]) expect(readWall(bad)).toBeNull()
+})
+
+test('falling quotes give every message a turn, and a new one goes next', () => {
+  const posts = [1, 2, 3].map(id => ({ id, by: 1, name: 'Jed', text: 'n' + id, at: id }))
+  const seen = new Map<number, number>()
+  const turns = (count: number, list = posts) => Array.from({ length: count }, () => nextQuote(list, seen)!.id)
+  expect(turns(4)).toEqual([1, 2, 3, 1])
+  expect(turns(1, [...posts, { id: 4, by: 1, name: 'Ana', text: 'new', at: 4 }])).toEqual([4])
+  expect(nextQuote([], new Map())).toBeUndefined()
 })
