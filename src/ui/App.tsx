@@ -66,7 +66,7 @@ export function App() {
           : page === 'gifts' ? <Gifts saved={saved} save={save} />
           : page === 'secret' ? <Secret key={arg} code={arg ?? ''} />
           : page === 'raffle' ? <Raffle saved={saved} save={save} />
-          : page === 'midnight' ? <Midnight wishes={saved.wishes} />
+          : page === 'midnight' ? <Midnight wishes={saved.wishes} posts={party.wall?.posts} />
           : <Home theme={theme} />}
       </main>
     </>

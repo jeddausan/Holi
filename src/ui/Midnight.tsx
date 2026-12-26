@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { countdown, secondsLeft } from '../lib/countdown'
 import { names } from '../lib/raffle'
+import type { Post } from '../lib/wall'
 import { useAwake, useNow } from './hooks'
 import { SantaHat } from './icons'
 
-export function Midnight({ wishes }: { wishes: string }) {
+export function Midnight({ wishes, posts = [] }: { wishes: string; posts?: Post[] }) {
   useAwake()
   const now = useNow()
   const [preview, setPreview] = useState(0) // end time of a 10 second test run
@@ -15,7 +16,8 @@ export function Midnight({ wishes }: { wishes: string }) {
   const wish = list[Math.floor(now.getTime() / 4000) % (list.length || 1)] // a new one every four seconds
   const clock = [real.hours, real.minutes, real.seconds].map(n => String(n).padStart(2, '0')).join(':')
   return (
-    <div className="stage">
+    <>
+    <div className={posts.length ? 'stage with-wall' : 'stage'}>
       {party && <Fireworks />}
       {party ? <strong>Happy New Year {real.year}!</strong>
         : test !== null ? <div className="hatted"><SantaHat /><strong className="big">{test}</strong></div>
@@ -31,6 +33,13 @@ export function Midnight({ wishes }: { wishes: string }) {
         {preview ? 'Back to the real countdown' : 'Try it with 10 seconds'}
       </button>
     </div>
+    {posts.length > 0 && (
+      <section className="card wall-list" aria-label="Messages from the party wall">
+        <strong>Messages ({posts.length})</strong>
+        {[...posts].reverse().map(p => <p key={p.id}><b>{p.name}</b> {p.text}</p>)}
+      </section>
+    )}
+    </>
   )
 }
 

@@ -373,6 +373,12 @@ input[type='file'] { padding: 8px; font-size: 14px; }
 .member span { flex: 1; overflow-wrap: anywhere; }
 .member button { min-height: 40px; }
 
+/* Midnight: the party wall's messages under the clock */
+.stage.with-wall { min-height: 46dvh; gap: 16px; }
+.wall-list { width: 100%; max-width: 640px; justify-self: center; grid-column: 1 / -1; }
+.wall-list p { font-size: 16px; overflow-wrap: anywhere; border-top: 1px solid var(--line); padding-top: 8px; }
+.wall-list b { display: block; color: var(--pine); font-size: 14px; }
+
 /* Holidays and wishes */
 .holiday { flex-direction: row; align-items: center; gap: 16px; }
 .holiday > b { flex: 0 0 72px; text-align: center; font-family: var(--title); font-size: 28px; line-height: 1.1; color: var(--main); }
