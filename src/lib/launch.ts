@@ -1,5 +1,5 @@
 /** How long the launch screen shows before the app, in milliseconds. */
-export const LAUNCH = 5000
+export const LAUNCH = 6000 // long enough for Santa to finish
 const SEEN = 'holi.launched'
 
 type Box = Pick<Storage, 'getItem' | 'setItem'>

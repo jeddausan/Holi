@@ -25,4 +25,4 @@ Everything except live Bingo works offline once opened. English only. No account
 3. A screen inside KLÉVO: quickest to publish, but KLÉVO is for musicians.
 
 ## Launch screen
-At least 5 seconds, once per launch (not on refresh or self-update): the tree draws itself, the hat drops on, the name rises, fireworks and snow. Still with Reduce Motion.
+At least 5 seconds, once per launch (not on refresh or self-update): an original cartoon Santa (`src/ui/Santa.tsx`) opens a gift, a rocket flies out and pops on his backside, he jumps, then the name rises with fireworks and snow. 6 seconds. Still with Reduce Motion.
