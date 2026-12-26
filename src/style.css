@@ -75,12 +75,13 @@ button:disabled { cursor: default; opacity: .4; }
 .draws .main { min-width: 120px; }
 .draws [aria-pressed='true'] { background: var(--pine); color: var(--on-main); }
 .tally { display: flex; align-items: center; justify-content: center; gap: 16px; }
-.sounds { display: flex; gap: 8px; }
-.sounds button { width: 44px; min-height: 36px; padding: 0; display: grid; place-items: center; position: relative; }
+.sounds { display: flex; gap: 6px; }
+.sounds button { width: 40px; min-height: 36px; padding: 0; display: grid; place-items: center; position: relative; }
 .sounds button::after { content: ''; position: absolute; inset: -6px 0; }
 .sounds button[aria-pressed='true'] { color: var(--pine); }
 .sounds button[aria-pressed='false'] { color: var(--muted); }
-.sounds button[aria-pressed='false']::before { content: ''; position: absolute; width: 28px; height: 2px; background: currentColor; transform: rotate(-45deg); }
+.sounds button[aria-pressed='false']:not([aria-label='Shake to draw'])::before { content: ''; position: absolute; width: 28px; height: 2px; background: currentColor; transform: rotate(-45deg); }
+.sounds button[aria-label='Shake to draw'][aria-pressed='true'] { background: var(--pine); color: var(--on-main); }
 .picks-more { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 button.main { background: var(--main); color: var(--on-main); box-shadow: var(--lift); }
 :focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
@@ -283,12 +284,15 @@ li.away { opacity: .5; }
   main:has(> .b-mine) .b-start button { min-height: 44px; }
 
   /* ball on the left, draw button beside it */
-  main:has(> .b-mine) .b-ball { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; }
+  main:has(> .b-mine) .b-ball { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px 12px; align-items: center; }
   .b-ball > div[aria-live] { grid-row: span 2; }
   main:has(> .b-mine) .b-ball .ball { width: 72px; height: 72px; font-size: 28px; box-shadow: inset 0 0 0 4px var(--gold), var(--lift); }
   main:has(> .b-mine) .b-ball .ball small { font-size: 14px; }
   main:has(> .b-mine) .draws .main { flex: 1; min-width: 0; }
-  main:has(> .b-mine) .tally { justify-content: space-between; }
+  main:has(> .b-mine) .tally { justify-content: space-between; gap: 4px; }
+  .wide-only { display: none; }
+  .b-ball .shake-note { grid-column: 1 / -1; font-size: 12px; text-align: center; }
+  .b-ball .shake-on { display: none; } /* the lit icon says it */
 
   main > .b-mine { gap: 4px; }
   .b-mine > span:first-child { font-size: 12px; }

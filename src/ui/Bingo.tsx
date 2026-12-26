@@ -1,4 +1,5 @@
 import { Icon } from './icons'
+import { allowMotion, shakeDetector } from '../lib/shake'
 import { useEffect, useRef, useState } from 'react'
 import { cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
 import { callLine, winLine } from '../lib/call'
@@ -141,6 +142,31 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
     if (saved.sounds) { hushMusic(); playDraw() }
     game.send({ type: 'draw' })
   }
+  // Shake to draw: the latest state is read through a ref, so the listener is added only once.
+  const [shaking, setShaking] = useState(false)
+  const [noMotion, setNoMotion] = useState(false)
+  const shaken = useRef(() => {})
+  shaken.current = () => {
+    if (!host || room.phase !== 'playing' || rolling || room.called.length === 75 || game.status !== 'on') return
+    navigator.vibrate?.(60)
+    draw()
+  }
+  useEffect(() => {
+    if (!shaking) return
+    const feel = shakeDetector()
+    const move = (e: DeviceMotionEvent) => {
+      const a = e.accelerationIncludingGravity
+      if (a && feel({ x: a.x ?? 0, y: a.y ?? 0, z: a.z ?? 0, t: e.timeStamp })) shaken.current()
+    }
+    addEventListener('devicemotion', move)
+    return () => removeEventListener('devicemotion', move)
+  }, [shaking])
+  const toggleShake = async () => {
+    if (shaking) return setShaking(false)
+    const allowed = await allowMotion()
+    setNoMotion(!allowed)
+    setShaking(allowed)
+  }
   // Auto: the next number comes a few seconds after the last one is out, until someone wins.
   const going = auto && host && room.phase === 'playing' && room.called.length < 75
   useEffect(() => { if (auto && !going) setAuto(false) }, [going])
@@ -230,9 +256,12 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
             <button className="main" onClick={() => game.send({ type: 'next' })}>Next round</button>}
           {!host && !last && <span>Waiting for the host to draw.</span>}
           <div className="tally">
-            <span>{shown} of 75 drawn</span>
+            <span>{shown} of 75<span className="wide-only"> drawn</span></span>
             {host && (
               <span className="sounds">
+                <button aria-pressed={shaking} aria-label="Shake to draw" onClick={toggleShake}>
+                  <Icon name="shake" />
+                </button>
                 <button aria-pressed={saved.sounds} aria-label="Drum sound" onClick={() => { save({ sounds: !saved.sounds }); if (!saved.sounds) playDraw() }}>
                   <Icon name="drum" />
                 </button>
@@ -242,6 +271,8 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
               </span>
             )}
           </div>
+          {shaking && host && room.phase === 'playing' && <span className="shake-note shake-on">Shake your phone to draw.</span>}
+          {noMotion && <span className="shake-note" role="status">This phone would not share its movement. Use the Draw button.</span>}
         </section>
       )}
 

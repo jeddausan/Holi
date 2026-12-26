@@ -30,3 +30,5 @@ At least 5 seconds, once per launch (not on refresh or self-update): an original
 On a phone, the pattern, the bet or draw button and your card fit one screen without scrolling (players, drawn numbers and invite are below).
 
 "Auto" draws a number every few seconds until someone wins. Old carols (public domain), made on the phone, play after the first tap; the note button turns them off.
+
+The host can turn on "Shake to draw" (phone icon); an iPhone asks permission first.
