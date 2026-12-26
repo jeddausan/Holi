@@ -42,7 +42,6 @@ export function Gifts({ saved, save }: Props) {
 
   if (saved.draw.length) return (
     <>
-      <p className="center">The names are drawn. Each person looks once. Do not look for anyone else.</p>
       <section className="card">
         {[...saved.draw].sort((a, b) => a.giver.localeCompare(b.giver)).map(g => (
           <div className="giver" key={g.giver}>
@@ -59,7 +58,6 @@ export function Gifts({ saved, save }: Props) {
 
   return (
     <>
-      <p className="center">Each person secretly gets one name to buy a gift for.</p>
       <section className="card">
         <label htmlFor="givers">Who is joining? One name on each line.</label>
         <textarea id="givers" rows={8} value={saved.givers} onChange={e => save({ givers: e.target.value })} />

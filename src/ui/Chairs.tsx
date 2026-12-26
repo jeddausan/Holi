@@ -76,9 +76,7 @@ export function Chairs({ saved, save }: { saved: Saved; save: (part: Partial<Sav
       <div aria-live="assertive">
         <strong>{state === 'playing' ? 'Walk around the chairs…' : state === 'stopped' ? 'Sit down!' : 'Ready?'}</strong>
       </div>
-      <span>{state === 'ready' ? (source === 'other' ? 'Start your music first, then tap Start. Sit when you hear the whistle.' : 'Set out one chair fewer than the players. Turn your volume up.')
-        : state === 'playing' ? (source === 'other' ? 'Listen for the whistle.' : 'The music can stop at any moment.')
-        : 'Who is left standing is out. Take a chair away.'}</span>
+      {source === 'other' && state !== 'stopped' && <span>{state === 'ready' ? 'Start your music first, then tap Start. Sit when you hear the whistle.' : 'Listen for the whistle.'}</span>}
       {state === 'stopped' && still.length > 1 && (
         <div className="out" role="group" aria-label="Who is out?">
           <span>Tap who is out:</span>
@@ -102,7 +100,6 @@ export function Chairs({ saved, save }: { saved: Saved; save: (part: Partial<Sav
             <input id="chair-song" type="file" accept="audio/*" onChange={e => pick(e.target.files?.[0])} />
           </>
         )}
-        {source === 'other' && <span>Play music in another app or on a speaker. You pause it yourself when the whistle blows.</span>}
         <label htmlFor="chair-names">Players, one on each line (optional)</label>
         <textarea id="chair-names" rows={6} value={saved.chairs} onChange={e => { save({ chairs: e.target.value }); setOut([]) }} />
         {all.length > 1 && <span>{still.length} still in{out.length ? `. Out: ${out.join(', ')}` : ''}</span>}

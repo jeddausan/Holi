@@ -9,7 +9,6 @@ export function Scoreboard({ saved, save }: Props) {
   if (!teams.length) return (
     <section className="card">
       <strong>Play in teams?</strong>
-      <span>Holi keeps the score and says whose turn it is.</span>
       <div className="choices">{[2, 3, 4].map(n => <button key={n} onClick={() => set(n)}>{n} teams</button>)}</div>
     </section>
   )

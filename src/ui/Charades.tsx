@@ -47,7 +47,7 @@ export function Charades({ saved, save }: { saved: Saved; save: (part: Partial<S
 
   if (!round) return (
     <>
-      <p>{team ? `${team.name || `Team ${turn + 1}`}, your turn. ` : ''}Hold the phone on your forehead. Friends act or describe the word. You have 60 seconds.</p>
+      {team && <p>{team.name || `Team ${turn + 1}`}, your turn.</p>}
       <nav>
         {Object.entries(DECKS).map(([name, words]) =>
           <button key={name} className="card tile" onClick={() => play(name)}>
@@ -83,7 +83,6 @@ export function Charades({ saved, save }: { saved: Saved; save: (part: Partial<S
       <button className="stop" onClick={() => setRound(null)}>Stop</button>
       <div className="hatted timer"><SantaHat />{secondsLeft(round.end, now)}</div>
       <strong key={word}>{word}</strong>
-      {tilting && <span>Tip forward for correct, back to skip.</span>}
       <div className="row">
         <button onClick={() => answer(false)}>Skip</button>
         <button className="main" onClick={() => answer(true)}>Correct</button>

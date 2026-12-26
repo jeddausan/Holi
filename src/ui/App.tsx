@@ -109,18 +109,18 @@ function Home({ theme }: { theme: Theme }) {
       <h2>Games</h2>
       <div className="home-list">
       <nav>
-        <Tile href="#bingo" icon="bingo" name="Bingo" about="Live on everyone's phone" />
-        <Tile href="#charades" icon="mask" name="Charades" about="Guess the word on your forehead" />
-        <Tile href="#raffle" icon="ticket" name="Raffle" about="Draw names, one at a time" />
-        <Tile href="#chairs" icon="chair" name="Musical chairs" about="Sit down when the music stops" />
-        <Tile href="#wheel" icon="wheel" name="Spin the wheel" about="Dares, or who goes next" />
-        <Tile href="#gifts" icon="gift" name="Gift exchange" about="Secretly draw who gives to whom" />
+        <Tile href="#bingo" icon="bingo" name="Bingo" />
+        <Tile href="#charades" icon="mask" name="Charades" />
+        <Tile href="#raffle" icon="ticket" name="Raffle" />
+        <Tile href="#chairs" icon="chair" name="Musical chairs" />
+        <Tile href="#wheel" icon="wheel" name="Spin the wheel" />
+        <Tile href="#gifts" icon="gift" name="Gift exchange" />
       </nav>
       <h2>Greetings and holidays</h2>
       <nav>
-        <Tile href="#cards" icon="card" name="Greeting cards" about="Make one and send it" />
-        <Tile href="#wishes" icon="star" name="New Year wishes" about="They appear at midnight" />
-        <Tile href="#holidays" icon="bell" name="Holidays" about="Days left to each one" />
+        <Tile href="#cards" icon="card" name="Greeting cards" />
+        <Tile href="#wishes" icon="star" name="New Year wishes" />
+        <Tile href="#holidays" icon="bell" name="Holidays" />
       </nav>
       <button className="share" onClick={() => setSharing(true)}>Share Holi</button>
       <p className="wish"><Icon name={theme.icon} /> {theme.greeting} <Icon name={theme.icon} /></p>
@@ -153,11 +153,11 @@ function ShareApp({ close }: { close: () => void }) {
   )
 }
 
-function Tile({ href, icon, name, about }: { href: string; icon: IconName; name: string; about: string }) {
+function Tile({ href, icon, name }: { href: string; icon: IconName; name: string }) {
   return (
     <a className="card tile" href={href}>
       <span className={icon === 'mask' || icon === 'gift' ? 'badge' : 'badge red'}><Icon name={icon} /></span>
-      <span><strong>{name}</strong><span>{about}</span></span>
+      <span><strong>{name}</strong></span>
       <i aria-hidden="true">›</i>
     </a>
   )

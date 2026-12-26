@@ -39,7 +39,7 @@ function HowToWin({ pattern }: { pattern: Pattern }) {
   return (
     <div className="how">
       <div className="mini" aria-hidden="true">{Array.from({ length: 25 }, (_, i) => <i key={i} className={lit.includes(i) ? 'on' : ''} />)}</div>
-      <p><strong>This round: {pattern.name}</strong><span className="how-more">{pattern.how} The middle star is free.</span></p>
+      <p><strong>This round: {pattern.name}</strong></p>
     </div>
   )
 }
@@ -107,11 +107,9 @@ function Enter({ game, saved, save, invite }: Props) {
       </section>
       {!invite && (
         <section className="card">
-          <span>Or start one. {SERVER ? 'Then share the code or the QR code.' : 'Your phone runs the game, so keep Holi open on it.'}</span>
           <button disabled={!name || busy} onClick={() => game.create(name)}>Create a game</button>
         </section>
       )}
-      <p className="center">Live Bingo needs the internet. The other games work without it.</p>
     </div>
   )
 }
@@ -362,7 +360,6 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
               </section>
             ))}
             <div className="picks-more">
-              <p className="center">Choose your card. The host starts when everyone has one.</p>
               <button onClick={game.offer}>Show 3 other cards</button>
             </div>
           </div>
@@ -375,9 +372,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
             {room.phase === 'lobby' && <button onClick={() => setPicking(true)}>Change card</button>}
           </div>
           <Grid card={card} lit={marks} hint={room.phase === 'playing' ? called : undefined} toggle={room.phase === 'lobby' ? undefined : tap} />
-          {room.phase !== 'lobby' && <span className={me.staked ? 'tap-help' : undefined}>{me.staked
-            ? 'A gold glow means that number was drawn. Tap it. You win as soon as your taps make the pattern.'
-            : 'You were away when this round started. You are in the next one.'}</span>}
+          {room.phase !== 'lobby' && !me.staked && <span>You were away when this round started. You are in the next one.</span>}
         </section>
       ) : (
         <section className="card center b-mine"><p>This round has started. You choose a card for the next one.</p></section>

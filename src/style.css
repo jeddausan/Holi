@@ -318,7 +318,6 @@ li.away { opacity: .5; }
   main:has(> .b-mine) .b-code { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
   main:has(> .b-mine) .how { flex: 1 1 100%; }
   main:has(> .b-mine) .how { gap: 12px; }
-  main:has(> .b-mine) .how-more { display: none; } /* the picture shows it */
   main:has(> .b-mine) .pot { font-size: 14px; }
   main:has(> .b-mine) .b-code > span { font-size: 12px; }
   main:has(> .b-mine) > .side > .b-start { order: 2; gap: 4px; }
@@ -341,7 +340,6 @@ li.away { opacity: .5; }
   /* squares give up height, not width, on a short screen */
   main .b-mine .bingo button { aspect-ratio: auto; min-height: 0; height: clamp(38px, calc((100dvh - 398px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 5), 60px); }
   main:has(> .side > .b-start) .b-mine .bingo button { height: clamp(36px, calc((100dvh - 432px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 5), 60px); }
-  .b-mine .tap-help { display: none; }
 }
 
 /* Greeting cards: the card as it will be sent, then what goes on it. */
@@ -528,7 +526,6 @@ input[type='file'] { padding: 8px; font-size: 14px; }
   [data-page='bingo'] > .side { display: flex; flex-direction: column; gap: 8px; grid-column: 1; grid-row: 1 / span 3; }
   [data-page='bingo'] > .b-mine { grid-column: 2; grid-row: 1; gap: 4px; }
   [data-page='bingo'] > .board { grid-column: 1 / -1; }
-  [data-page='bingo'] .how-more { display: none; }
   [data-page='bingo'] .b-ball { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 8px; align-items: center; }
   [data-page='bingo'] .b-ball .ball { width: 64px; height: 64px; font-size: 24px; }
   [data-page='bingo'] .b-ball .draws { min-width: 0; gap: 4px; }
