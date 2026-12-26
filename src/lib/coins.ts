@@ -16,11 +16,14 @@ export function roundBet(room: Room): number {
 }
 export const potOf = (room: Room) => room.players.reduce((sum, p) => sum + p.staked, 0)
 
+/** What the winners share: a golden round adds as much again. */
+export const winPot = (room: Room) => potOf(room) * (room.golden ? 2 : 1)
+
 /** A winner's share. Odd coins go to whoever won first. */
 export function prize(room: Room, seat: number): number {
   const i = room.winners.findIndex(w => w.seat === seat)
   if (i < 0) return 0
-  const pot = potOf(room), n = room.winners.length
+  const pot = winPot(room), n = room.winners.length
   return Math.floor(pot / n) + (i < pot % n ? 1 : 0)
 }
 

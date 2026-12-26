@@ -6,7 +6,7 @@ export const HELP: Record<string, Help> = {
     ['bingo-1', 'Type your name. One phone taps “Create a game”. The others type its code or scan its QR code.'],
     ['bingo-2', 'Everyone chooses a card. The host picks the bet and starts the game.'],
     ['bingo-3', 'The host draws with “Draw” or “Auto”. A number on your card glows gold when it is drawn: tap it.'],
-    ['bingo-4', 'The first to tap out the round’s pattern wins the pot. Play coins have no money value.'],
+    ['bingo-4', 'The first to tap out the round’s pattern wins the pot, doubled in a golden round. Tap a face to react. Play coins have no money value.'],
   ] },
   charades: { name: 'Charades', steps: [
     ['charades-1', 'Pick a word list. To keep score, make teams first.'],

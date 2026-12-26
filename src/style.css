@@ -153,7 +153,9 @@ p.center { text-align: center; }
 .giver button { flex: 1; padding: 8px; font-size: 14px; }
 .enter, .picks-wrap { display: flex; flex-direction: column; gap: 16px; }
 .mine-top { display: flex; align-items: center; justify-content: center; gap: 16px; }
-.mine-top button { min-height: 36px; padding: 4px 16px; font-size: 14px; }
+.mine-top { flex-wrap: nowrap; }
+.mine-top > span { white-space: nowrap; }
+.mine-top button { min-height: 36px; padding: 4px 12px; font-size: 14px; white-space: nowrap; }
 .bingo button.win { box-shadow: 0 0 0 3px var(--gold); }
 /* drawn but not tapped yet: a gold ring that breathes until it is. Only the ring moves, so the square is easy to hit. */
 .bingo button.hint { position: relative; background: #ffe9b0; box-shadow: inset 0 0 0 3px var(--gold); }
@@ -179,6 +181,27 @@ li.away { opacity: .5; }
 .overlay { position: fixed; inset: 0; z-index: 2; padding: 24px; background: var(--bg); overflow: auto; }
 
 .ball.rolling { animation: shake .28s ease-out infinite; }
+/* the drum: small balls tumbling in a gold cage */
+.ball.rolling { position: relative; overflow: hidden; background: repeating-linear-gradient(90deg, transparent 0 13px, color-mix(in srgb, var(--gold) 55%, transparent) 13px 15px), var(--card); border: 4px solid var(--gold); }
+.ball.rolling i { position: absolute; width: 26%; aspect-ratio: 1; border-radius: 50%; background: var(--main); animation: tumble .42s ease-in-out infinite alternate; }
+.ball.rolling i:nth-child(1) { left: 14%; bottom: 8%; }
+.ball.rolling i:nth-child(2) { left: 40%; bottom: 6%; background: var(--pine); animation-delay: -.14s; }
+.ball.rolling i:nth-child(3) { left: 64%; bottom: 10%; background: var(--gold); animation-delay: -.28s; }
+@keyframes tumble { to { transform: translate(30%, -150%); } }
+/* then the number drops out of it and bounces */
+.b-ball .ball:not(.rolling) { animation: drop .7s ease-in; }
+@keyframes drop { 0% { transform: translateY(-90px) scale(1.5); opacity: 0; } 15% { opacity: 1; } 50% { transform: translateY(0) scale(1.15); } 68% { transform: translateY(-22px) scale(1.05); } 84% { transform: translateY(0) scale(1); } 92% { transform: translateY(-6px); } 100% { transform: none; } }
+.golden { color: #8a6100; }
+.close { color: var(--main); font-weight: 700; }
+.faces { display: flex; gap: 2px; justify-content: center; }
+.faces button { background: none; padding: 0; min-height: 32px; width: 36px; font-size: 20px; line-height: 1; }
+.mine-top .faces { margin-left: auto; }
+.mine-top .faces button { padding: 0; width: 34px; }
+.stage .faces button { font-size: 32px; min-height: 48px; width: 56px; }
+.floaters { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.floaters span { position: absolute; bottom: 0; display: flex; flex-direction: column; align-items: center; font-size: 48px; animation: float-up 2.4s ease-out forwards; }
+.floaters small { font-size: 12px; font-weight: 700; color: var(--text); background: var(--card); border-radius: 8px; padding: 0 8px; }
+@keyframes float-up { 0% { transform: translateY(20%) scale(.6); opacity: 0; } 12% { opacity: 1; transform: translateY(-4vh) scale(1.1); } 75% { opacity: 1; } 100% { transform: translateY(-62vh) scale(1); opacity: 0; } }
 @keyframes shake { 20% { transform: translate(-8px, 3px) rotate(-12deg); } 40% { transform: translate(7px, -5px) rotate(10deg); } 60% { transform: translate(-5px, -3px) rotate(-7deg); } 80% { transform: translate(6px, 4px) rotate(9deg); } }
 @keyframes rise { from { transform: translateY(8px); opacity: 0; } }
 @keyframes pop { from { transform: scale(.7); opacity: 0; } }
@@ -320,7 +343,7 @@ li.away { opacity: .5; }
   * { transition: none !important; }
   .hat, .tile .badge .icon { animation: none !important; }
   button:active:enabled, a.card:active { transform: none; }
-  main > *, .ball, .stage strong, .winner, .board i.on, .bingo button.on { animation: fade .2s ease-out !important; }
+  main > *, .ball, .stage strong, .winner, .board i.on, .bingo button.on, .floaters span, .ball.rolling i { animation: fade .2s ease-out !important; }
   .bingo button.hint::after { animation: none !important; opacity: 0; }
 }
 
@@ -352,8 +375,8 @@ li.away { opacity: .5; }
   .b-mine > span:first-child { font-size: 12px; }
   .b-mine .bingo b { font-size: 18px; line-height: 1.2; }
   /* squares give up height, not width, on a short screen */
-  main .b-mine .bingo button { aspect-ratio: auto; min-height: 0; height: clamp(38px, calc((100dvh - 398px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 5), 60px); }
-  main:has(> .side > .b-start) .b-mine .bingo button { height: clamp(36px, calc((100dvh - 432px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 5), 60px); }
+  main .b-mine .bingo button { aspect-ratio: auto; min-height: 0; height: clamp(38px, calc((100dvh - 414px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 5), 60px); }
+  main:has(> .side > .b-start) .b-mine .bingo button { height: clamp(36px, calc((100dvh - 448px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 5), 60px); }
 }
 
 /* Greeting cards: the card as it will be sent, then what goes on it. */
@@ -572,7 +595,7 @@ input[type='file'] { padding: 8px; font-size: 14px; }
   .b-mine > span:first-child { font-size: 12px; }
   .b-mine .bingo b, .picks .bingo b { font-size: 16px; line-height: 1.2; }
   [data-page='bingo'] .b-mine .bingo { max-width: none; }
-  [data-page='bingo'] .b-mine .bingo button { aspect-ratio: auto; min-height: 0; height: clamp(30px, calc((100dvh - 150px - env(safe-area-inset-bottom)) / 5), 56px); }
+  [data-page='bingo'] .b-mine .bingo button { aspect-ratio: auto; min-height: 0; height: clamp(30px, calc((100dvh - 166px - env(safe-area-inset-bottom)) / 5), 56px); }
 
   /* choosing a card: the three side by side, above everything else */
   [data-page='bingo'] > .picks-wrap { grid-column: 1 / -1; grid-row: 1; }
@@ -624,3 +647,5 @@ input[type='file'] { padding: 8px; font-size: 14px; }
 
 /* Ways out are plain words, like “‹ Home”: no card behind them. The touch area stays. */
 .launch > .skip, .stage.play .stop, button.b-leave { background: none; box-shadow: none; color: var(--main); min-height: 48px; padding-inline: 12px; }
+
+@media (max-width: 340px) { .draws button, .draws .main { min-width: 0; padding-inline: 8px; white-space: nowrap; } }

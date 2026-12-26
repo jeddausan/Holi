@@ -3,9 +3,9 @@ import { allowMotion, shakeDetector } from '../lib/shake'
 import { useEffect, useRef, useState } from 'react'
 import { cardFor, cleanCode, LETTERS, letterFor } from '../lib/bingo'
 import { callLine, winLine } from '../lib/call'
-import { balance, BETS, potOf, prize, roundBet } from '../lib/coins'
+import { balance, BETS, potOf, winPot, prize, roundBet } from '../lib/coins'
 import { patternById, winningCells, type Pattern, toGo } from '../lib/patterns'
-import { type Room, champions } from '../lib/room'
+import { type Room, champions, closest, FACES } from '../lib/room'
 import { hushMusic } from '../lib/music'
 import { playBeep, playDraw, playFanfare, SHAKE, wakeSound } from '../lib/sound'
 import type { Saved } from '../lib/store'
@@ -214,6 +214,21 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   }, [room.winners.length])
   useEffect(() => { setPicking(false) }, [room.round])
 
+  // Reactions float up on every phone. One already there when the screen opens is not replayed.
+  const [floating, setFloating] = useState<NonNullable<Room['cheer']>[]>([])
+  const cheered = useRef(room.cheer?.id ?? 0)
+  useEffect(() => {
+    const c = room.cheer
+    if (c && c.id !== cheered.current) setFloating(f => [...f.slice(-11), c])
+    cheered.current = c?.id ?? 0
+  }, [room.cheer?.id])
+  const faces = (
+    <div className="faces" role="group" aria-label="React">
+      {FACES.map((f, i) => <button key={f} aria-label={`React ${f}`} onClick={() => game.send({ type: 'react', face: i })}>{f}</button>)}
+    </div>
+  )
+  const close = closest(room)
+
   const link = `${location.href.split('#')[0]}#card/${room.code}`
   const share = async () => {
     const how = await shareLink('Holi Bingo', link)
@@ -249,14 +264,16 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
       <div className="side" onPointerUp={wakeSound}>
       <section className="card b-code">
         <HowToWin key={room.pattern} pattern={pattern} />
-        <strong className="pot">{room.phase === 'lobby' ? `You have ${me.coins} coins` : `Pot: ${potOf(room)} coins`}</strong>
-        <span>Round {room.round} · Game {room.code} · Host: {host ? 'you' : nameOf(room.caller)}</span>
+        <strong className={room.golden ? 'pot golden' : 'pot'}>{room.golden ? 'Golden round! ' : ''}{room.phase === 'lobby' ? (room.golden ? 'Winner gets double' : `You have ${me.coins} coins`) : `Pot: ${winPot(room)} coins`}</strong>
+        {close.length
+          ? <span className="close" role="status">{close.slice(0, 3).map(p => `${p.seat === me.seat ? 'You need' : `${p.name} needs`} ${p.need}`).join(' · ')}{close.length > 3 ? ` · +${close.length - 3} more` : ''}</span>
+          : <span>Round {room.round} · Game {room.code} · Host: {host ? 'you' : nameOf(room.caller)}</span>}
       </section>
 
       {room.phase !== 'lobby' && (
         <section className="card center b-ball">
           <div aria-live="assertive">
-            {rolling ? <div className="ball rolling">?</div>
+            {rolling ? <div className="ball rolling" aria-label="Drawing"><i /><i /><i /></div>
               : <div className="ball" key={last}>{last ? <><small>{letterFor(last)}</small>{last}</> : '?'}</div>}
           </div>
           {host && room.phase === 'playing' && (
@@ -365,8 +382,9 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
         <section className="card center b-mine">
           {left === 1 && <strong className="one-left" role="status">One number to go!</strong>}
           <div className="mine-top">
-            <span>Your card {me.card}</span>
+            <span>Card {me.card}</span>
             {room.phase === 'lobby' && <button onClick={() => setPicking(true)}>Change card</button>}
+            {faces}
           </div>
           <Grid card={card} lit={marks} hint={room.phase === 'playing' ? called : undefined} toggle={room.phase === 'lobby' ? undefined : tap} />
           {room.phase !== 'lobby' && !me.staked && <span>You were away when this round started. You are in the next one.</span>}
@@ -389,7 +407,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
 
       {!!count && (
         <div className="overlay stage countdown" role="status">
-          <span>Get ready</span>
+          <span>{room.golden ? 'Golden round! Winner gets double' : 'Get ready'}</span>
           <strong key={count}>{count}</strong>
         </div>
       )}
@@ -413,9 +431,17 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
               </section>
             )
           })}
+          {faces}
           <button className="main" autoFocus onClick={() => setSeen(winnersKey)}>Close</button>
         </div>
       )}
+      <div className="floaters" aria-hidden="true">
+        {floating.map(c => (
+          <span key={c.id} style={{ left: `${8 + (c.id * 37) % 72}%` }} onAnimationEnd={() => setFloating(f => f.filter(x => x.id !== c.id))}>
+            {FACES[c.face]}<small>{nameOf(c.seat)}</small>
+          </span>
+        ))}
+      </div>
     </>
   )
 }

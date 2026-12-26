@@ -1,11 +1,11 @@
 import { cardFor, isCardNumber } from './bingo'
 import { balance, BETS, purse, roundBet, START, USUAL } from './coins'
-import { nextPattern, winningCells } from './patterns'
+import { nextPattern, toGo, winningCells } from './patterns'
 import type { Rand } from './random'
 
 // The rules of a live game. Only the phone that made the room runs them; the others are told the result.
 
-export type Player = { seat: number; name: string; card: number | null; online: boolean; marks: number[]; coins: number; staked: number }
+export type Player = { seat: number; name: string; card: number | null; online: boolean; marks: number[]; coins: number; staked: number; reacted?: number }
 export type Winner = { seat: number; name: string; card: number }
 export type Round = { round: number; pattern: string; winners: { seat: number; name: string }[] }
 export type Room = {
@@ -21,6 +21,8 @@ export type Room = {
   winners: Winner[]
   bet: number // the host's bet for each round
   past?: Round[] // who won each round so far (absent in games saved before this)
+  golden?: boolean // this round’s winner gets double
+  cheer?: { id: number; seat: number; face: number } // the latest reaction
 }
 export type Action =
   | { type: 'choose'; card: number }
@@ -28,9 +30,12 @@ export type Action =
   | { type: 'mark'; number: number }
   | { type: 'start' } | { type: 'draw' } | { type: 'next' } | { type: 'ask' }
   | { type: 'answer'; accept: boolean }
+  | { type: 'react'; face: number }
 
 export const OWNER = 1
 export const MOST_PLAYERS = 40
+export const FACES = ['😂', '🔥', '😱', '👏']
+const CALM = 1500 // at least this long between one player’s reactions
 const cleanName = (name: string) => name.replace(/\s+/g, ' ').trim().slice(0, 20)
 
 export function newRoom(code: string, name: string, rand: Rand = Math.random): Room {
@@ -59,7 +64,7 @@ export const reclaimHost = (room: Room): Room =>
   room.players.find(p => p.seat === room.caller)?.online ? room : { ...room, caller: OWNER }
 
 /** The room after one player's action, or why it is refused. */
-export function act(room: Room, seat: number, action: Action, rand: Rand = Math.random): Room | string {
+export function act(room: Room, seat: number, action: Action, rand: Rand = Math.random, now = Date.now()): Room | string {
   const me = room.players.find(p => p.seat === seat)
   if (!me) return 'You are not in this game.'
   const host = seat === room.caller
@@ -112,7 +117,7 @@ export function act(room: Room, seat: number, action: Action, rand: Rand = Math.
     case 'next':
       if (!host || room.phase !== 'won') return 'Only the host can start the next round, after a winner.'
       return {
-        ...room, ...nextPattern(room.bag, room.pattern, rand), phase: 'lobby', round: room.round + 1, called: [], winners: [],
+        ...room, ...nextPattern(room.bag, room.pattern, rand), golden: !room.golden && rand() < 0.2, phase: 'lobby', round: room.round + 1, called: [], winners: [],
         players: room.players.map(p => {
           const coins = balance(room, p.seat)
           return { ...p, marks: [], staked: 0, coins: coins < BETS[0] ? START : coins }
@@ -125,7 +130,23 @@ export function act(room: Room, seat: number, action: Action, rand: Rand = Math.
     case 'answer':
       if (!host || room.asking === null) return 'There is no request to answer.'
       return { ...room, caller: action.accept ? room.asking : room.caller, asking: null }
+    case 'react': {
+      if (!FACES[action.face]) return 'That is not a reaction.'
+      if (now - (me.reacted ?? 0) < CALM) return room
+      const players = room.players.map(p => (p.seat === seat ? { ...p, reacted: now } : p))
+      return { ...room, players, cheer: { id: (room.cheer?.id ?? 0) + 1, seat, face: action.face } }
+    }
   }
+}
+
+/** Who is one or two numbers from the pattern, nearest first. Counted from their taps. */
+export function closest(room: Room) {
+  if (room.phase !== 'playing') return []
+  return room.players
+    .filter(p => p.staked && p.card !== null)
+    .map(p => ({ seat: p.seat, name: p.name, need: toGo(cardFor(room.code, p.card!), p.marks, room.pattern) }))
+    .filter(p => p.need === 1 || p.need === 2)
+    .sort((a, b) => a.need - b.need || a.seat - b.seat)
 }
 
 /** Whoever has won the most rounds, together if they are level. */
@@ -144,5 +165,6 @@ export function readAction(raw: unknown): Action | null {
   if (a.type === 'mark' && typeof a.number === 'number') return { type: 'mark', number: a.number }
   if (a.type === 'choose' && typeof a.card === 'number') return { type: 'choose', card: a.card }
   if (a.type === 'answer' && typeof a.accept === 'boolean') return { type: 'answer', accept: a.accept }
+  if (a.type === 'react' && typeof a.face === 'number') return { type: 'react', face: a.face }
   return null
 }
