@@ -6,14 +6,16 @@ const MEMBERS_MAX = 50, POSTS_MAX = 200, GAP = 2000
 
 export type Member = { id: number; name: string; online: boolean; removed?: boolean }
 export type Post = { id: number; by: number; name: string; text: string; at: number }
-export type Wall = { code: string; members: Member[]; posts: Post[]; next: number }
+export type Wall = { code: string; title?: string; members: Member[]; posts: Post[]; next: number }
 export type WallAction = { type: 'post'; text: string } | { type: 'delete'; id: number } | { type: 'remove'; member: number }
 
 const tidy = (s: string, max: number) => s.replace(/\s+/g, ' ').trim().slice(0, max)
 const member = (wall: Wall, id: number) => wall.members.find(m => m.id === id && !m.removed)
 
-export const newWall = (code: string, host: string): Wall =>
-  ({ code, members: [{ id: HOST, name: tidy(host, 20) || 'Host', online: true }], posts: [], next: 1 })
+export function newWall(code: string, host: string, title = ''): Wall {
+  const name = tidy(host, 20) || 'Host'
+  return { code, title: tidy(title, 30) || `${name}’s wall`, members: [{ id: HOST, name, online: true }], posts: [], next: 1 }
+}
 
 export function join(wall: Wall, name: string): { wall: Wall; id: number } | string {
   if (wall.members.filter(m => !m.removed).length >= MEMBERS_MAX) return 'This wall is full.'
@@ -57,7 +59,7 @@ export function readAction(raw: unknown): WallAction | null {
 /** A wall from storage or from the host, or null if it is not one. */
 export function readWall(raw: unknown): Wall | null {
   const w = raw as Wall | null
-  const fine = !!w && typeof w.code === 'string' && Number.isInteger(w.next) && Array.isArray(w.members) && Array.isArray(w.posts)
+  const fine = !!w && typeof w.code === 'string' && (w.title === undefined || typeof w.title === 'string') && Number.isInteger(w.next) && Array.isArray(w.members) && Array.isArray(w.posts)
     && w.members.every(m => Number.isInteger(m?.id) && typeof m.name === 'string')
     && w.posts.every(p => Number.isInteger(p?.id) && Number.isInteger(p.by) && typeof p.name === 'string' && typeof p.text === 'string' && Number.isFinite(p.at))
   return fine ? w : null

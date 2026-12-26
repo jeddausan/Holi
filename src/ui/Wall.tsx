@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { cleanCode } from '../lib/bingo'
 import type { Saved } from '../lib/store'
 import { HOST, TEXT_MAX } from '../lib/wall'
 import { useAwake } from './hooks'
@@ -12,6 +13,8 @@ export function Wall({ party, saved, save, invite }: Props) {
   const [text, setText] = useState('')
   const [qr, setQr] = useState(false)
   const [sent, setSent] = useState('')
+  const [title, setTitle] = useState('')
+  const [typed, setTyped] = useState('')
   useAwake() // a locked host phone would take the wall away from everyone
   const name = saved.name.trim()
   const link = `${location.href.split('#')[0]}#wall/${code}`
@@ -21,29 +24,45 @@ export function Wall({ party, saved, save, invite }: Props) {
   useEffect(() => { if (mine !== before.current) { before.current = mine; setText('') } }, [mine])
 
   const other = !!invite && invite !== code
+  const enter = (to: string) => {
+    if (code && !confirm(hosting ? 'Joining closes your own wall. Continue?' : 'Leave your current wall and join this one?')) return
+    party.join(to, name)
+    location.hash = 'wall'
+  }
   if (!code || other) return (
     <>
       <section className="card">
         <label htmlFor="w-name">Your name</label>
         <input id="w-name" maxLength={20} autoComplete="nickname" value={saved.name} onChange={e => save({ name: e.target.value })} />
       </section>
-      <section className="card">
-        {invite
-          ? <button className="main" disabled={!name} onClick={() => {
-              if (code && !confirm(hosting ? 'Joining closes your own wall. Continue?' : 'Leave your current wall and join this one?')) return
-              party.join(invite, name)
-              location.hash = 'wall'
-            }}>Join wall {invite}</button>
-          : <button className="main" disabled={!name} onClick={() => party.create(name)}>Create a wall</button>}
-        {!name && <span>Type your name first.</span>}
-        {note && <p role="status" className="bad">{note}</p>}
-      </section>
+      {invite ? (
+        <section className="card">
+          <button className="main" disabled={!name} onClick={() => enter(invite)}>Join wall {invite}</button>
+          {!name && <span>Type your name first.</span>}
+          {note && <p role="status" className="bad">{note}</p>}
+        </section>
+      ) : (
+        <>
+          <section className="card">
+            <label htmlFor="w-code">Join with a wall code</label>
+            <input id="w-code" autoCapitalize="characters" autoComplete="off" value={typed} onChange={e => setTyped(cleanCode(e.target.value))} />
+            <button className="main" disabled={!name || typed.length < 6} onClick={() => enter(typed)}>Join</button>
+            {!name && <span>Type your name first.</span>}
+            {note && <p role="status" className="bad">{note}</p>}
+          </section>
+          <section className="card">
+            <label htmlFor="w-title">Name your wall</label>
+            <input id="w-title" maxLength={30} value={title} onChange={e => setTitle(e.target.value)} />
+            <button disabled={!name} onClick={() => party.create(name, title)}>Create a wall</button>
+          </section>
+        </>
+      )}
     </>
   )
 
   const invitePeople = async () => {
     try {
-      if (navigator.share) await navigator.share({ title: 'Join my Holi party wall', url: link })
+      if (navigator.share) await navigator.share({ title: `Join ${wall?.title || 'my party wall'} on Holi`, url: link })
       else { await navigator.clipboard.writeText(link); setSent('Link copied.') }
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setSent(link)
@@ -54,7 +73,8 @@ export function Wall({ party, saved, save, invite }: Props) {
     <>
       {note && <p className="card bad" role="status">{note}</p>}
       <section className="card">
-        <strong>Wall {code}</strong>
+        <strong className="wall-title">{wall?.title || 'Party wall'}</strong>
+        <span>Code {code}</span>
         {hosting && (
           <div className="row2">
             <button className="main" onClick={invitePeople}>Send the link</button>
@@ -86,8 +106,8 @@ export function Wall({ party, saved, save, invite }: Props) {
           ))}
         </section>
       )}
-      <button className="b-leave" onClick={() => { if (confirm(hosting ? 'Close the wall? All its messages will be deleted.' : 'Leave this wall?')) party.leave() }}>
-        {hosting ? 'Close the wall' : 'Leave the wall'}
+      <button className="b-leave" onClick={() => { if (!wall || confirm(hosting ? 'Close the wall? All its messages will be deleted.' : 'Leave this wall?')) party.leave() }}>
+        {hosting ? 'Close the wall' : wall ? 'Leave the wall' : 'Cancel'}
       </button>
       {qr && (
         <div className="overlay stage" role="dialog" aria-modal="true" aria-label="QR code">

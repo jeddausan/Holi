@@ -366,6 +366,7 @@ input[type='file'] { padding: 8px; font-size: 14px; }
 .share { flex: none; align-self: center; }
 
 /* Party wall */
+.wall-title { font-size: 20px; overflow-wrap: anywhere; }
 .post p { overflow-wrap: anywhere; font-size: 16px; }
 .post small { color: var(--muted); }
 .post button { align-self: flex-end; min-height: 40px; }

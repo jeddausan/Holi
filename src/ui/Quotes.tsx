@@ -17,7 +17,7 @@ export function Quotes({ posts }: { posts: Post[] }) {
       if (!next) return
       const one = { key: key++, id: next.id }
       // with only a few messages, wait for the same one to finish falling
-      setFalling(now => (now.slice(-3).some(q => q.id === one.id) ? now : [...now.slice(-3), one]))
+      setFalling(now => (now.some(q => q.id === one.id) ? now : [...now, one]))
     }
     drop()
     const timer = setInterval(drop, EVERY)
@@ -28,7 +28,7 @@ export function Quotes({ posts }: { posts: Post[] }) {
       {falling.map(q => {
         const post = posts.find(p => p.id === q.id) // a deleted message goes at once
         return post && (
-          <p key={q.key} style={{ left: `${LANES[q.key % LANES.length]}%` }}><b>{post.name}:</b> “{post.text}”</p>
+          <p key={q.key} onAnimationEnd={() => setFalling(now => now.filter(x => x.key !== q.key))} style={{ left: `${LANES[q.key % LANES.length]}%` }}><b>{post.name}:</b> “{post.text}”</p>
         )
       })}
     </div>

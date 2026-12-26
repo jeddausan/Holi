@@ -31,7 +31,7 @@ const phoneKey = () => {
   } catch { return crypto.randomUUID() }
 }
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('')
-const WAITING = 'Waiting for the host to open Holi…'
+const WAITING = 'Waiting for the host. Check the code, and that the host has Holi open.'
 
 export function useWall() {
   const [wall, setWall] = useState<Wall | null>(null)
@@ -168,7 +168,7 @@ export function useWall() {
 
   return {
     wall, you, code, online, hosting, note,
-    create: (name: string) => { const c = newCode(); void lead({ key: phoneKey(), name, code: c, you: HOST, wall: newWall(c, name), keys: {} }) },
+    create: (name: string, title: string) => { const c = newCode(); void lead({ key: phoneKey(), name, code: c, you: HOST, wall: newWall(c, name, title), keys: {} }) },
     join: (to: string, name: string) => {
       void follow({ key: phoneKey(), name, code: cleanCode(to), you: 0, wall: null })
     },

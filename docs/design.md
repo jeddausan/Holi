@@ -57,3 +57,4 @@ or the host removes them. The host's phone keeps the wall, so new messages move 
 copy to read. A removed person's messages stay unless the host deletes them. No database.
 Under the Midnight countdown, party wall messages fall one after another like snow, as quotes, and fade out
 (a plain list with Reduce Motion).
+The host names the wall; people join by its link, QR code or 6-character code.

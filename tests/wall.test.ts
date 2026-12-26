@@ -60,3 +60,12 @@ test('falling quotes give every message a turn, and a new one goes next', () => 
   expect(turns(1, [...posts, { id: 4, by: 1, name: 'Ana', text: 'new', at: 4 }])).toEqual([4])
   expect(nextQuote([], new Map())).toBeUndefined()
 })
+
+test('the host names the wall', () => {
+  expect(newWall('ABC234', 'Jed', '  Pasko   2026 ').title).toBe('Pasko 2026')
+  expect(newWall('ABC234', 'Jed').title).toBe('Jed’s wall')
+  expect(newWall('ABC234', 'Jed', 'x'.repeat(99)).title).toHaveLength(30)
+  const before = { code: 'ABC234', members: [], posts: [], next: 1 } // a wall made before walls had names
+  expect(readWall(before)).toEqual(before)
+  expect(readWall({ ...before, title: 5 })).toBeNull()
+})
