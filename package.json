@@ -1,6 +1,6 @@
 {
   "name": "holi",
-  "version": "2.41.0",
+  "version": "2.42.0",
   "description": "Party games and a New Year countdown",
   "private": true,
   "type": "module",
@@ -8,8 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "preview": "vite preview",
-    "server": "tsx server/main.ts"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^6.0.0",
@@ -17,15 +16,12 @@
     "peerjs": "^1.5.5",
     "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "tsx": "^4.23.16",
-    "ws": "^8.23.4"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^6.4.0",
     "jsqr": "^1.4.0",
     "peer": "^1.0.2",

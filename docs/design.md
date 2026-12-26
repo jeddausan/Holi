@@ -37,7 +37,7 @@ Greeting cards (#cards): four designs, a message, a name and an optional photo, 
 
 Musical chairs (#chairs): the carols play and stop after 7 to 22 seconds. Spin the wheel (#wheel): typed dares or names; the result is picked first, then the wheel turns to it.
 
-Bingo keeps a list of each round's winners and names the champion. Holidays (#holidays) counts the days to each one. New Year wishes (#wishes) are typed on one phone and shown in turn on its midnight screen.
+Bingo keeps a list of each round's winners and names the champion. Holidays (#holidays) counts the days to each one.
 
 The colours, greeting and header icon follow the date (src/lib/theme.ts): Christmas (September to December 29), Rizal Day, New Year, Three Kings, Valentine’s, Independence Day, Undas and an everyday look. Snow and Santa hats belong to the winter ones. `?theme=<name>` previews one. On Home only the list scrolls.
 
@@ -58,3 +58,4 @@ copy to read. A removed person's messages stay unless the host deletes them. No 
 Under the Midnight countdown, party wall messages fall one after another like snow, as quotes, and fade out
 (a plain list with Reduce Motion).
 The host names the wall; people join by its link, QR code or 6-character code.
+New Year wishes and the separate game server were removed: the party wall covers the first, and the second was never switched on.

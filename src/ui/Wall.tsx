@@ -3,7 +3,8 @@ import { cleanCode } from '../lib/bingo'
 import type { Saved } from '../lib/store'
 import { HOST, TEXT_MAX } from '../lib/wall'
 import { useAwake } from './hooks'
-import { Qr } from './Qr'
+import { shareLink } from '../lib/share'
+import { QrScreen } from './QrScreen'
 import type { PartyWall } from './useWall'
 
 type Props = { party: PartyWall; saved: Saved; save: (part: Partial<Saved>) => void; invite?: string }
@@ -61,12 +62,9 @@ export function Wall({ party, saved, save, invite }: Props) {
   )
 
   const invitePeople = async () => {
-    try {
-      if (navigator.share) await navigator.share({ title: `Join ${wall?.title || 'my party wall'} on Holi`, url: link })
-      else { await navigator.clipboard.writeText(link); setSent('Link copied.') }
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') setSent(link)
-    }
+    const how = await shareLink(`Join ${wall?.title || 'my party wall'} on Holi`, link)
+    if (how === 'copied') setSent('Link copied.')
+    if (how === 'failed') setSent(link)
   }
   const members = wall?.members.filter(m => !m.removed) ?? []
   return (
@@ -109,13 +107,7 @@ export function Wall({ party, saved, save, invite }: Props) {
       <button className="b-leave" onClick={() => { if (!wall || confirm(hosting ? 'Close the wall? All its messages will be deleted.' : 'Leave this wall?')) party.leave() }}>
         {hosting ? 'Close the wall' : wall ? 'Leave the wall' : 'Cancel'}
       </button>
-      {qr && (
-        <div className="overlay stage" role="dialog" aria-modal="true" aria-label="QR code">
-          <span>Point your camera here to join</span>
-          <Qr text={link} />
-          <button className="main" autoFocus onClick={() => setQr(false)}>Done</button>
-        </div>
-      )}
+      {qr && <QrScreen heading="Point your camera here to join" link={link} close={() => setQr(false)} />}
     </>
   )
 }

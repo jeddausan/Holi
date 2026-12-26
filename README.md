@@ -12,4 +12,4 @@ Live: https://jeddausan.github.io/Holi/
 
 **Musical chairs** plays carols and stops at random. **Spin the wheel** picks a dare or a name.
 
-**Holidays** counts down to each one, and **New Year wishes** appear on the midnight screen.
+**Holidays** counts down to each one, and **Party wall** messages fall on the midnight screen.

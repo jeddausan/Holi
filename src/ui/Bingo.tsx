@@ -11,9 +11,9 @@ import { playBeep, playDraw, playFanfare, SHAKE, wakeSound } from '../lib/sound'
 import type { Saved } from '../lib/store'
 import { useAwake } from './hooks'
 import { Fireworks } from './Midnight'
-import { Qr } from './Qr'
 import type { Game } from './useRoom'
-import { SERVER } from './useServerRoom'
+import { QrScreen } from './QrScreen'
+import { shareLink } from '../lib/share'
 
 type Props = { game: Game; saved: Saved; save: (part: Partial<Saved>) => void; invite?: string }
 
@@ -216,12 +216,9 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
 
   const link = `${location.href.split('#')[0]}#card/${room.code}`
   const share = async () => {
-    try {
-      if (navigator.share) await navigator.share({ title: 'Holi Bingo', url: link })
-      else { await navigator.clipboard.writeText(link); setCopied('Link copied. Send it to the players.') }
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') setCopied(`Could not share. Players can type ${room.code}.`)
-    }
+    const how = await shareLink('Holi Bingo', link)
+    if (how === 'copied') setCopied('Link copied. Send it to the players.')
+    if (how === 'failed') setCopied(`Could not share. Players can type ${room.code}.`)
   }
   const leave = () => {
     const warn = game.hosted ? 'Leave? Your phone runs this game, so it ends for everyone.' : 'Leave this game?'
@@ -397,12 +394,9 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
         </div>
       )}
       {invite && (
-        <div className="overlay stage" role="dialog" aria-modal="true" aria-label="QR code">
-          <span>Point your camera here to join</span>
-          <Qr text={link} />
+        <QrScreen heading="Point your camera here to join" link={link} close={() => setInvite(false)}>
           <strong className="code">{room.code}</strong>
-          <button className="main" autoFocus onClick={() => setInvite(false)}>Done</button>
-        </div>
+        </QrScreen>
       )}
       {showWinner && (
         <div className="overlay stage" role="dialog" aria-modal="true" aria-label="Winner">

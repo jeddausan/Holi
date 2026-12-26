@@ -390,12 +390,11 @@ input[type='file'] { padding: 8px; font-size: 14px; }
 .wall-list p { font-size: 16px; overflow-wrap: anywhere; text-align: center; }
 .wall-list b { color: var(--pine); }
 
-/* Holidays and wishes */
+/* Holidays */
 .holiday { flex-direction: row; align-items: center; gap: 16px; }
 .holiday > b { flex: 0 0 72px; text-align: center; font-family: var(--title); font-size: 28px; line-height: 1.1; color: var(--main); }
 .holiday > b small { display: block; font-family: system-ui, sans-serif; font-size: 12px; color: var(--dim); }
 .holiday > span { display: flex; flex-direction: column; }
-.stage .wish-shown { font-size: 24px; color: var(--pine); max-width: 90%; overflow-wrap: anywhere; animation: rise .5s ease-out; }
 
 /* Musical chairs */
 .chairs { min-height: 60dvh; justify-content: center; gap: 24px; }

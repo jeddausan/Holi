@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { countdown, secondsLeft } from '../lib/countdown'
-import { names } from '../lib/raffle'
 import type { Post } from '../lib/wall'
 import { useAwake, useNow } from './hooks'
 import { SantaHat } from './icons'
 import { Quotes } from './Quotes'
 
-export function Midnight({ wishes, posts = [] }: { wishes: string; posts?: Post[] }) {
+export function Midnight({ posts = [] }: { posts?: Post[] }) {
   useAwake()
   const now = useNow()
   const [still] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches) // then a plain list
@@ -14,8 +13,6 @@ export function Midnight({ wishes, posts = [] }: { wishes: string; posts?: Post[
   const real = countdown(now)
   const test = preview ? secondsLeft(preview, now.getTime(), 10) : null
   const party = test === 0 || (test === null && real.newYear)
-  const list = names(wishes)
-  const wish = list[Math.floor(now.getTime() / 4000) % (list.length || 1)] // a new one every four seconds
   const clock = [real.hours, real.minutes, real.seconds].map(n => String(n).padStart(2, '0')).join(':')
   return (
     <>
@@ -30,7 +27,6 @@ export function Midnight({ wishes, posts = [] }: { wishes: string; posts?: Post[
             <span>until {real.year}</span>
           </>
         )}
-      {party && wish && <p className="wish-shown" key={wish}>{wish}</p>}
       <button onClick={() => setPreview(preview ? 0 : Date.now() + 10_000)}>
         {preview ? 'Back to the real countdown' : 'Try it with 10 seconds'}
       </button>

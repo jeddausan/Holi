@@ -19,7 +19,7 @@ export interface Saved {
   draw: Gift[]
   card: Card // the greeting card being written; its photo is never saved
   wheel: string // what is on the wheel, one on each line
-  wishes: string // New Year wishes, one on each line
+  wishes: string // no screen shows these any more; kept so that what people typed is not lost
   chairs: string // who plays musical chairs, one on each line
 }
 

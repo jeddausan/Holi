@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { drawGifts, giftCode, readGift, type Gift } from '../lib/gifts'
 import { names } from '../lib/raffle'
+import { shareLink } from '../lib/share'
 import type { Saved } from '../lib/store'
 import { Icon } from './icons'
 
@@ -13,12 +14,9 @@ export function Gifts({ saved, save }: Props) {
 
   const share = async ({ giver, to }: Gift) => {
     const url = `${location.href.split('#')[0]}#secret/${giftCode(giver, to)}`
-    try {
-      if (navigator.share) await navigator.share({ title: `Gift exchange: for ${giver} only`, url })
-      else { await navigator.clipboard.writeText(url); setNote(`Link for ${giver} copied. Send it to ${giver} only.`) }
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') setNote('Could not share. Use pass the phone instead.')
-    }
+    const how = await shareLink(`Gift exchange: for ${giver} only`, url)
+    if (how === 'copied') setNote(`Link for ${giver} copied. Send it to ${giver} only.`)
+    if (how === 'failed') setNote('Could not share. Use pass the phone instead.')
   }
 
   if (open) return (
