@@ -14,6 +14,8 @@ import { Snow } from './Snow'
 import { Midnight } from './Midnight'
 import { Raffle } from './Raffle'
 import { Cards } from './Cards'
+import type { Theme } from '../lib/theme'
+import { useTheme } from './useTheme'
 import { Chairs } from './Chairs'
 import { Holidays, Wishes } from './Season'
 import { Wheel } from './Wheel'
@@ -24,6 +26,7 @@ const useGame = SERVER ? useServerRoom : useRoom
 
 export function App() {
   const [page, arg] = useHash()
+  const theme = useTheme()
   const [saved, save] = useSaved()
   const game = useGame()
   const [launching, setLaunching] = useState(() => needsLaunch(sessionStorage)) // here, so the connection stays while other screens are open
@@ -33,16 +36,16 @@ export function App() {
   const title = page === 'card' && !code ? undefined : titles[page]
   return (
     <>
-      {launching && <Launch snow={saved.snow} done={() => { finishLaunch(sessionStorage); setLaunching(false) }} />}
-      {saved.snow && <Snow />}
+      {launching && <Launch greeting={theme.greeting} snow={saved.snow && theme.winter} done={() => { finishLaunch(sessionStorage); setLaunching(false) }} />}
+      {saved.snow && theme.winter && <Snow />}
       <header inert={launching}>
         {title ? <a className="back" href="#">‹ Home</a> : <span />}
-        <h1>{title ?? <><Icon name="holly" /> Holi</>}</h1>
+        <h1>{title ?? <><Icon name={theme.icon} /> Holi</>}</h1>
         <div className="toggles">
           <button className="toggle" aria-pressed={saved.music} aria-label="Christmas music" disabled={page === 'chairs'}
             onClick={() => { if (!saved.music) startMusic(); save({ music: !saved.music }) }}><Icon name="music" /></button>
-          <button className="toggle" aria-pressed={saved.snow} aria-label="Falling snow"
-            onClick={() => save({ snow: !saved.snow })}><Icon name="snowflake" /></button>
+          {theme.winter && <button className="toggle" aria-pressed={saved.snow} aria-label="Falling snow"
+            onClick={() => save({ snow: !saved.snow })}><Icon name="snowflake" /></button>}
         </div>
       </header>
       <main inert={launching} data-page={title ? page : 'home'}>
@@ -58,7 +61,7 @@ export function App() {
           : page === 'secret' ? <Secret key={arg} code={arg ?? ''} />
           : page === 'raffle' ? <Raffle saved={saved} save={save} />
           : page === 'midnight' ? <Midnight wishes={saved.wishes} />
-          : <Home />}
+          : <Home theme={theme} />}
       </main>
     </>
   )
@@ -81,13 +84,13 @@ function useMusic(on: boolean) {
   }, [on])
 }
 
-function Home() {
+function Home({ theme }: { theme: Theme }) {
   const c = countdown(useNow())
   const units = [['days', c.days], ['hours', c.hours], ['min', c.minutes], ['sec', c.seconds]] as const
   return (
     <>
       <a className="card clock" href="#midnight">
-        <SantaHat />
+        {theme.winter && <SantaHat />}
         {c.newYear ? <strong className="greeting">Happy New Year {c.year}!</strong> : (
           <>
             <span className="eyebrow">Counting down to {c.year}</span>
@@ -101,6 +104,7 @@ function Home() {
         <span className="more"><Icon name="fireworks" /> Open the midnight screen</span>
       </a>
       <h2>Games and greetings</h2>
+      <div className="home-list">
       <nav>
         <Tile href="#bingo" icon="bingo" name="Bingo" about="Live on everyone's phone" />
         <Tile href="#charades" icon="mask" name="Charades" about="Guess the word on your forehead" />
@@ -112,8 +116,9 @@ function Home() {
         <Tile href="#wishes" icon="star" name="New Year wishes" about="They appear at midnight" />
         <Tile href="#holidays" icon="bell" name="Holidays" about="Days left to each one" />
       </nav>
-      <p className="wish"><Icon name="tree" /> Merry Christmas and a happy New Year <Icon name="bell" /></p>
+      <p className="wish"><Icon name={theme.icon} /> {theme.greeting} <Icon name={theme.icon} /></p>
       <p className="version">Version {__VERSION__}</p>
+      </div>
     </>
   )
 }

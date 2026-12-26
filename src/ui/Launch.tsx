@@ -4,7 +4,7 @@ import { Fireworks } from './Midnight'
 import { Santa } from './Santa'
 import { Snow } from './Snow'
 
-export function Launch({ snow, done }: { snow: boolean; done: () => void }) {
+export function Launch({ greeting, snow, done }: { greeting: string; snow: boolean; done: () => void }) {
   const [party, setParty] = useState(false)
   const [leaving, setLeaving] = useState(false)
   useEffect(() => {
@@ -17,7 +17,7 @@ export function Launch({ snow, done }: { snow: boolean; done: () => void }) {
       {party && <Fireworks />}
       <Santa />
       <strong className="launch-name">Holi</strong>
-      <p className="launch-wish">Merry Christmas and a happy New Year</p>
+      <p className="launch-wish">{greeting}</p>
       <div className="launch-bar" aria-hidden="true"><i style={{ animationDuration: `${LAUNCH}ms` }} /></div>
     </div>
   )

@@ -38,3 +38,5 @@ Greeting cards (#cards): four designs, a message, a name and an optional photo, 
 Musical chairs (#chairs): the carols play and stop after 7 to 22 seconds. Spin the wheel (#wheel): typed dares or names; the result is picked first, then the wheel turns to it.
 
 Bingo keeps a list of each round's winners and names the champion. Holidays (#holidays) counts the days to each one. New Year wishes (#wishes) are typed on one phone and shown in turn on its midnight screen.
+
+The colours, greeting and header icon follow the date (src/lib/theme.ts): Christmas (September to December 29), Rizal Day, New Year, Three Kings, Valentine’s, Independence Day, Undas and an everyday look. Snow and Santa hats belong to the winter ones. `?theme=<name>` previews one. On Home only the list scrolls.

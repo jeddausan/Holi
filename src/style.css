@@ -7,8 +7,16 @@
   color-scheme: light;
   font-family: 'Inter Variable', system-ui, sans-serif;
 }
+/* One set of colours for each holiday (src/lib/theme.ts chooses). Christmas is the set above. */
+:root[data-theme='rizal'] { --bg: #f7efe0; --card: #fffcf5; --raise: #ede0c8; --line: #dcc9a5; --main: #7a3e14; --pine: #3f5b3a; --gold: #b07a2a; }
+:root[data-theme='newyear'] { --bg: #f5f3f9; --card: #ffffff; --raise: #e8e4f1; --line: #d5cfe6; --main: #2b347a; --pine: #6b2d74; --gold: #c8912e; }
+:root[data-theme='kings'] { --bg: #f8f4f1; --card: #fffdfc; --raise: #ede4ee; --line: #dccde0; --main: #5b2a86; --pine: #1f4e8c; --gold: #c8912e; }
+:root[data-theme='valentine'] { --bg: #fdf2f2; --card: #fffcfc; --raise: #f8e3e6; --line: #eccfd5; --main: #a81f4a; --pine: #7a2f5c; --gold: #d4798f; }
+:root[data-theme='freedom'] { --bg: #f6f6f2; --card: #ffffff; --raise: #e6e9f2; --line: #cfd6e8; --main: #0038a8; --pine: #a8121f; --gold: #e0a800; }
+:root[data-theme='undas'] { --bg: #f8f1e7; --card: #fffcf7; --raise: #efe2d0; --line: #dfcbb0; --main: #8f3a00; --pine: #4a3b6b; --gold: #d9822b; }
+:root[data-theme='everyday'] { --bg: #f7f5ee; --card: #fffefa; --raise: #e7ebe0; --line: #d3dac9; --main: #0d5559; --pine: #8a3b12; --gold: #c8912e; }
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--bg) linear-gradient(180deg, #fffaf0, var(--bg) 320px) no-repeat; }
+html { background: var(--bg) linear-gradient(180deg, #fffdf8, var(--bg) 320px) no-repeat; }
 body { color: var(--text); line-height: 1.5; font-weight: 500; -webkit-tap-highlight-color: transparent; }
 .snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; color: var(--snow); }
 
@@ -60,7 +68,7 @@ span, label, p { color: var(--dim); font-size: 14px; }
 .wish .icon { color: var(--gold); }
 
 .hat { display: block; animation: swing 4s ease-out infinite; transform-origin: 40% 90%; }
-.hat-red { fill: var(--main); }
+.hat-red { fill: #a8232c; }
 .hat-shade { fill: #7f161f; }
 .hat-fur { fill: #fff; stroke: var(--line); stroke-width: 1.500; }
 .hatted { position: relative; padding-top: 56px; }
@@ -88,7 +96,7 @@ button.main { background: var(--main); color: var(--on-main); box-shadow: var(--
 input, textarea { font: inherit; font-size: 16px; color: var(--text); background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 16px; min-height: 48px; width: 100%; }
 
 .card .code { font-size: 48px; line-height: 1.1; letter-spacing: .08em; color: var(--main); }
-.ball { width: 128px; height: 128px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d2474f, var(--main) 60%, #7f161f); color: var(--on-main); box-shadow: inset 0 0 0 6px var(--gold), var(--lift); font-size: 48px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; animation: drop .3s ease-out; }
+.ball { width: 128px; height: 128px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--main) 80%, #fff), var(--main) 60%, color-mix(in srgb, var(--main) 70%, #000)); color: var(--on-main); box-shadow: inset 0 0 0 6px var(--gold), var(--lift); font-size: 48px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; animation: drop .3s ease-out; }
 .ball small { font-size: 20px; }
 .board div { display: grid; grid-template-columns: 24px repeat(8, 1fr); gap: 4px; align-items: center; text-align: center; }
 .board b { grid-row: span 2; font-family: var(--title); color: var(--main); }
@@ -172,7 +180,7 @@ li.away { opacity: .5; }
 .launch > :not(canvas, .snow) { position: relative; }
 .santa-scene { width: min(360px, 100%); height: auto; overflow: visible; animation: rise .5s ease-out both; }
 .s-ground { fill: var(--raise); }
-.s-coat { fill: var(--main); }
+.s-coat { fill: #a8232c; }
 .s-leg { stroke: #7f161f; stroke-width: 18; stroke-linecap: round; fill: none; }
 .s-boot, .s-pupil, .s-soot, .s-mouth { fill: #2b1f16; }
 .s-belt { stroke: #2b1f16; stroke-width: 10; }
@@ -181,7 +189,7 @@ li.away { opacity: .5; }
 .s-white { fill: #fff; stroke: var(--line); stroke-width: 1.5; }
 .s-nose { fill: #d9776a; }
 .s-eye { fill: none; stroke: #2b1f16; stroke-width: 2.5; stroke-linecap: round; }
-.s-sleeve { fill: none; stroke: var(--main); stroke-width: 16; stroke-linecap: round; }
+.s-sleeve { fill: none; stroke: #a8232c; stroke-width: 16; stroke-linecap: round; }
 .s-mitten, .s-box { fill: var(--pine); }
 .s-ribbon { fill: var(--gold); }
 .s-bow { fill: none; stroke: var(--gold); stroke-width: 5; stroke-linecap: round; }
@@ -350,6 +358,16 @@ input[type='file'] { padding: 8px; font-size: 14px; }
   .picks-more button { padding: 8px; }
 }
 
+/* Home: the header, the countdown and the heading stay put; only the list under them scrolls. */
+.home-list { display: flex; flex-direction: column; gap: 16px; }
+@media (min-height: 560px) {
+  body:has(main[data-page='home']) #root { height: 100dvh; display: flex; flex-direction: column; }
+  body:has(main[data-page='home']) header { flex: none; width: 100%; }
+  main[data-page='home'] { flex: 1; min-height: 0; width: 100%; padding-bottom: 0; gap: 8px; }
+  .home-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -16px; padding: 8px 16px calc(32px + env(safe-area-inset-bottom));
+    -webkit-mask-image: linear-gradient(transparent, #000 12px); mask-image: linear-gradient(transparent, #000 12px); }
+}
+
 /* Laptops and tablets held wide. The phone layout above stays as it is. */
 @media (min-width: 900px) and (min-height: 560px) {
   header, main { max-width: 1040px; }
@@ -360,13 +378,15 @@ input[type='file'] { padding: 8px; font-size: 14px; }
   main > .card:only-child { justify-self: center; width: 560px; }
 
   /* Home: one wide countdown, then the three games side by side */
+  [data-page='home'] { grid-template-rows: auto auto minmax(0, 1fr); }
   [data-page='home'] > * { grid-column: 1 / -1; }
-  .clock { padding: 48px 48px 24px; gap: 24px; }
+  .home-list { margin-inline: -24px; padding-inline: 24px; }
+  .clock { padding: 24px 48px 16px; gap: 12px; }
   .clock .hat { width: 96px; top: -48px; left: -24px; }
   .eyebrow { font-size: 20px; }
   .units { gap: 16px; max-width: 720px; }
-  .units > span { padding: 24px 0 16px; border-radius: 16px; }
-  .units b { font-size: 72px; line-height: 1; }
+  .units > span { padding: 12px 0 8px; border-radius: 16px; }
+  .units b { font-size: 48px; line-height: 1; }
   .units small { font-size: 14px; }
   .greeting { font-size: 48px !important; }
   [data-page='home'] nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
