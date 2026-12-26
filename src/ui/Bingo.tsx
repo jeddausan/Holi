@@ -35,7 +35,7 @@ function HowToWin({ pattern }: { pattern: Pattern }) {
   return (
     <div className="how">
       <div className="mini" aria-hidden="true">{Array.from({ length: 25 }, (_, i) => <i key={i} className={lit.includes(i) ? 'on' : ''} />)}</div>
-      <p><strong>This round: {pattern.name}</strong>{pattern.how} The middle star is free.</p>
+      <p><strong>This round: {pattern.name}</strong><span className="how-more">{pattern.how} The middle star is free.</span></p>
     </div>
   )
 }
@@ -172,6 +172,9 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
   // ask for three cards whenever a choice starts, and again after a reconnection
   useEffect(() => { if (choosing && game.status === 'on') game.offer() }, [choosing, room.round, game.status])
   const takenBySomeone = room.players.map(p => p.card)
+  // choosing a card happens far down the page, so come back up once it is chosen or a round starts
+  const lobby = room.phase === 'lobby'
+  useEffect(() => { window.scrollTo(0, 0) }, [choosing, lobby])
 
   return (
     <>
@@ -205,6 +208,8 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
               {rolling ? 'Shaking…' : room.called.length === 75 ? 'All numbers drawn' : 'Draw next number'}
             </button>
           )}
+          {host && room.phase === 'won' &&
+            <button className="main" onClick={() => game.send({ type: 'next' })}>Next round</button>}
           {!host && !last && <span>Waiting for the host to draw.</span>}
           <span>{shown} of 75 drawn</span>
           {host && (
@@ -217,8 +222,6 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
               </button>
             </div>
           )}
-          {host && room.phase === 'won' &&
-            <button className="main" onClick={() => game.send({ type: 'next' })}>Next round</button>}
         </section>
       )}
 
@@ -235,7 +238,6 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
             ? <button className="main" disabled={room.players.some(p => p.online && p.card === null)} onClick={() => game.send({ type: 'start' })}>Start the game</button>
             : <p>Waiting for {nameOf(room.caller)} to start.</p>}
           {room.players.some(p => p.online && p.card === null) && <span>Waiting for everyone to choose a card.</span>}
-          <span>Play coins have no money value. They cannot be bought or cashed.</span>
         </section>
       )}
 
@@ -249,6 +251,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
             </li>
           ))}
         </ul>
+        <span>Play coins have no money value. They cannot be bought or cashed.</span>
         {!host && (
           <button disabled={room.asking !== null} onClick={() => game.send({ type: 'ask' })}>
             {room.asking === me.seat ? 'Asked. Waiting for the host…' : room.asking !== null ? `${nameOf(room.asking)} is asking to be host` : 'Ask to be the host'}
@@ -282,11 +285,12 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
         </div>
       ) : card ? (
         <section className="card center b-mine">
-          <span>Your card {me.card}</span>
+          <div className="mine-top">
+            <span>Your card {me.card}</span>
+            {room.phase === 'lobby' && <button onClick={() => setPicking(true)}>Change card</button>}
+          </div>
           <Grid card={card} lit={marks} hint={room.phase === 'playing' ? called : undefined} toggle={room.phase === 'lobby' ? undefined : tap} />
-          {room.phase === 'lobby' ? <>
-            <button onClick={() => setPicking(true)}>Change card</button>
-          </> : <span>{me.staked
+          {room.phase !== 'lobby' && <span className={me.staked ? 'tap-help' : undefined}>{me.staked
             ? 'A gold glow means that number was drawn. Tap it. You win as soon as your taps make the pattern.'
             : 'You were away when this round started. You are in the next one.'}</span>}
         </section>
