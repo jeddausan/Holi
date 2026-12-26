@@ -8,7 +8,7 @@ export function Launch({ snow, done }: { snow: boolean; done: () => void }) {
   const [party, setParty] = useState(false)
   const [leaving, setLeaving] = useState(false)
   useEffect(() => {
-    const timers = [setTimeout(() => setParty(true), 3600), setTimeout(() => setLeaving(true), LAUNCH), setTimeout(done, LAUNCH + 400)]
+    const timers = [setTimeout(() => setParty(true), 5100), setTimeout(() => setLeaving(true), LAUNCH), setTimeout(done, LAUNCH + 400)]
     return () => timers.forEach(clearTimeout)
   }, [])
   return (

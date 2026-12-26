@@ -175,38 +175,67 @@ li.away { opacity: .5; }
 .s-spark.red { fill: var(--main); }
 .s-ouch { font-family: var(--title); font-size: 34px; font-weight: 800; fill: var(--main); }
 /* hidden until their moment, and left hidden when motion is off */
-.s-rocket, .s-burst, .s-shock, .s-soot, .s-ouch { opacity: 0; }
-.s-gift { transform-origin: 260px 199px; animation: wobble .5s .7s ease-out; }
-.s-lid { transform-origin: 297px 147px; animation: lid .6s 1.25s ease-out forwards; }
-.s-santa { transform-origin: 140px 198px; animation: jump 1.1s 2.95s ease-out; }
-.s-arm { transform-origin: 168px 114px; animation: startle .5s 2.95s ease-out forwards; }
-.s-rocket { animation: flight 1.5s 1.45s cubic-bezier(.3, .1, .6, 1) forwards; }
-.s-burst { animation: burst .8s 2.95s ease-out forwards; }
-.s-shock { animation: show .1s 2.95s forwards; }
-.s-calm { animation: hide .1s 2.95s forwards; }
-.s-soot { animation: soot .3s 3.3s ease-out forwards; }
-.s-ouch { transform-box: fill-box; transform-origin: center; animation: ouch .5s 3.05s ease-out forwards; }
+.s-bent, .s-rocket, .s-burst, .s-watch, .s-shock, .s-soot, .s-ouch { opacity: 0; }
+/* 0 to 1.6s he walks in, 1.6 to 2.6 he bends over the gift, then stands to watch; the rocket hits at 4.4 */
+.s-walk { animation: walk-in 1.6s linear both; }
+.s-step { transform-origin: 145px 160px; animation: step .4s ease-in-out 4; }
+.s-step.back { transform-origin: 126px 160px; animation-delay: .2s; }
+.s-stand { animation: away 1s 1.6s; }
+.s-bent { animation: here 1s 1.6s; }
+.s-gift { transform-origin: 260px 199px; animation: wobble .4s 1.7s ease-out; }
+.s-lid { transform-origin: 297px 147px; animation: lid .5s 2.1s ease-out forwards; }
+.s-rocket { animation: flight 2s 2.4s linear forwards; }
+.s-look { transform-origin: 140px 95px; animation: look 2s 2.4s ease-in-out forwards; }
+.s-calm { animation: hide .1s 2.6s forwards; }
+.s-watch { animation: show .1s 2.6s forwards; }
+.s-jump { transform-origin: 136px 198px; animation: jump 1.1s 4.4s ease-out; }
+.s-arm { transform-origin: 136px 116px; animation: startle .4s 4.4s ease-out forwards; }
+.s-burst { animation: burst .8s 4.4s ease-out forwards; }
+.s-shock { animation: show .1s 4.4s forwards; }
+.s-soot { animation: soot .3s 4.75s ease-out forwards; }
+.s-ouch { transform-box: fill-box; transform-origin: center; animation: ouch .5s 4.5s ease-out forwards; }
+@keyframes walk-in { 0% { transform: translate(-230px, 0); } 12.5% { transform: translate(-200px, -5px); } 25% { transform: translate(-172px, 0); } 37.5% { transform: translate(-143px, -5px); } 50% { transform: translate(-115px, 0); } 62.5% { transform: translate(-86px, -5px); } 75% { transform: translate(-57px, 0); } 87.5% { transform: translate(-28px, -5px); } 100% { transform: translate(0, 0); } }
+@keyframes step { 25% { transform: rotate(22deg); } 75% { transform: rotate(-22deg); } }
+@keyframes away { 0%, 100% { opacity: 0; } }
+@keyframes here { 0%, 100% { opacity: 1; } }
 @keyframes wobble { 25% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 75% { transform: rotate(-3deg); } }
 @keyframes lid { to { transform: translate(14px, -26px) rotate(58deg); } }
 @keyframes flight {
   0% { opacity: 1; transform: translate(260px, 150px) rotate(-90deg); }
-  25% { opacity: 1; transform: translate(252px, 40px) rotate(-100deg); }
-  55% { opacity: 1; transform: translate(130px, 12px) rotate(-190deg); }
-  80% { opacity: 1; transform: translate(34px, 70px) rotate(-250deg); }
-  99% { opacity: 1; transform: translate(74px, 134px) rotate(-355deg); }
-  100% { opacity: 0; transform: translate(80px, 135px) rotate(-360deg); }
+  15% { opacity: 1; transform: translate(250px, 35px) rotate(-130deg); }
+  30% { opacity: 1; transform: translate(150px, -8px) rotate(-180deg); }
+  44% { opacity: 1; transform: translate(55px, 35px) rotate(-220deg); }
+  56% { opacity: 1; transform: translate(25px, 105px) rotate(-270deg); }
+  66% { opacity: 1; transform: translate(55px, 145px) rotate(-360deg); }
+  75% { opacity: 1; transform: translate(85px, 105px) rotate(-450deg); }
+  83% { opacity: 1; transform: translate(50px, 70px) rotate(-540deg); }
+  92% { opacity: 1; transform: translate(20px, 115px) rotate(-630deg); }
+  99% { opacity: 1; transform: translate(100px, 150px) rotate(-720deg); }
+  100% { opacity: 0; transform: translate(106px, 150px) rotate(-720deg); }
+}
+@keyframes look {
+  0% { transform: rotate(14deg); }
+  15% { transform: rotate(-22deg); }
+  30% { transform: rotate(-48deg); }
+  44% { transform: scaleX(-1) rotate(-34deg); }
+  56% { transform: scaleX(-1) rotate(2deg); }
+  66% { transform: scaleX(-1) rotate(30deg); }
+  75% { transform: scaleX(-1) rotate(0deg); }
+  83% { transform: scaleX(-1) rotate(-24deg); }
+  92% { transform: scaleX(-1) rotate(8deg); }
+  99% { transform: scaleX(-1) rotate(34deg); }
 }
 @keyframes burst { 0% { opacity: 1; transform: scale(.2); } 60% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(1.6); } }
-@keyframes jump { 35% { transform: translate(18px, -52px) rotate(-10deg); } 65% { transform: translate(8px, 0) scale(1.05, .93); } 82% { transform: translate(4px, -14px); } }
-@keyframes startle { to { transform: rotate(-72deg); } }
+@keyframes jump { 35% { transform: translate(20px, -54px) rotate(-10deg); } 65% { transform: translate(10px, 0) scale(1.05, .93); } 82% { transform: translate(6px, -14px); } }
+@keyframes startle { to { transform: rotate(72deg); } }
 @keyframes show { to { opacity: 1; } }
 @keyframes hide { to { opacity: 0; } }
 @keyframes soot { to { opacity: .75; } }
 @keyframes ouch { from { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1.2); } to { opacity: 1; transform: scale(1); } }
-.launch-name { font-family: var(--title); font-size: 48px; line-height: 1.1; color: var(--main); animation: rise .5s 3.7s ease-out both; }
-.launch-wish { color: var(--pine); font-weight: 600; animation: rise .5s 4.2s ease-out both; }
+.launch-name { font-family: var(--title); font-size: 48px; line-height: 1.1; color: var(--main); animation: rise .5s 5.2s ease-out both; }
+.launch-wish { color: var(--pine); font-weight: 600; animation: rise .5s 5.6s ease-out both; }
 .launch-bar { width: 160px; height: 4px; margin-top: 8px; border-radius: 4px; background: var(--raise); overflow: hidden; }
-.launch-bar i { display: block; height: 100%; background: var(--main); transform-origin: left; animation: fill 6s linear both; }
+.launch-bar i { display: block; height: 100%; background: var(--main); transform-origin: left; animation: fill 7s linear both; }
 @keyframes fill { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .launch * { animation: none !important; } .launch .launch-bar i { animation: fade .2s ease-out !important; } }
 
