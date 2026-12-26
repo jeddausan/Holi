@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { cleanCode } from '../lib/bingo'
 import type { Saved } from '../lib/store'
-import { HOST, TEXT_MAX } from '../lib/wall'
+import { HOST, keepsake, TEXT_MAX } from '../lib/wall'
 import { useAwake } from './hooks'
 import { shareLink } from '../lib/share'
 import { QrScreen } from './QrScreen'
@@ -66,6 +66,18 @@ export function Wall({ party, saved, save, invite }: Props) {
     if (how === 'copied') setSent('Link copied.')
     if (how === 'failed') setSent(link)
   }
+  const saveMessages = async () => {
+    const file = new File([keepsake(wall!)], 'holi-party-wall.txt', { type: 'text/plain' })
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return }
+      catch (e) { if ((e as Error).name === 'AbortError') return }
+    }
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(file)
+    a.download = file.name
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
   const members = wall?.members.filter(m => !m.removed) ?? []
   return (
     <>
@@ -104,7 +116,8 @@ export function Wall({ party, saved, save, invite }: Props) {
           ))}
         </section>
       )}
-      <button className="b-leave" onClick={() => { if (!wall || confirm(hosting ? 'Close the wall? All its messages will be deleted.' : 'Leave this wall?')) party.leave() }}>
+      {!!wall?.posts.length && <button onClick={saveMessages}>Save the messages</button>}
+      <button className="b-leave" onClick={() => { if (!wall || confirm(hosting ? 'Close the wall? All its messages will be deleted. Save them first if you want to keep them.' : 'Leave this wall?')) party.leave() }}>
         {hosting ? 'Close the wall' : wall ? 'Leave the wall' : 'Cancel'}
       </button>
       {qr && <QrScreen heading="Point your camera here to join" link={link} close={() => setQr(false)} />}

@@ -1,4 +1,4 @@
-import { pauseMusic, setTunes, startMusic, stopMusic } from '../lib/music'
+import { musicOn, pauseMusic, setTunes, startMusic, stopMusic } from '../lib/music'
 import { useEffect, useState } from 'react'
 import { countdown } from '../lib/countdown'
 import { finishLaunch, needsLaunch } from '../lib/launch'
@@ -34,8 +34,11 @@ export function App() {
   const party = useWall() // here too, so the wall stays up while other screens are open
   const [launching, setLaunching] = useState(() => needsLaunch(sessionStorage)) // here, so the connection stays while other screens are open
   useEffect(() => setTunes(theme.id), [theme.id]) // before the music below starts
-  useMusic(saved.music && page !== 'chairs') // that game starts and stops the music itself
   const code = codeFromHash(arg ?? '')
+  // a guest has joined, or is about to join, someone else's game or wall and hosts neither
+  const guest = !game.hosted && !party.hosting && (!!game.code || !!party.code || ((page === 'card' || page === 'wall') && !!code))
+  const music = musicOn(saved, guest)
+  useMusic(music && page !== 'chairs') // that game starts and stops the music itself
   const titles: Record<string, string> = { bingo: 'Bingo', card: 'Join Bingo', charades: 'Charades', raffle: 'Raffle', gifts: 'Gift exchange', cards: 'Greeting cards', chairs: 'Musical chairs', wheel: 'Spin the wheel', holidays: 'Holidays', wall: 'Party wall', secret: 'Your name draw', midnight: 'Midnight' }
   const title = page === 'card' && !code ? undefined : titles[page]
   return (
@@ -46,8 +49,8 @@ export function App() {
         {title ? <a className="back" href="#">‹ Home</a> : <span />}
         <h1>{title ?? <><Icon name={theme.icon} /> Holi</>}</h1>
         <div className="toggles">
-          <button className="toggle" aria-pressed={saved.music} aria-label="Music" disabled={page === 'chairs'}
-            onClick={() => { if (!saved.music) startMusic(); save({ music: !saved.music }) }}><Icon name="music" /></button>
+          <button className="toggle" aria-pressed={music} aria-label="Music" disabled={page === 'chairs'}
+            onClick={() => { if (!music) startMusic(); save(guest ? { guestMusic: !music } : { music: !music }) }}><Icon name="music" /></button>
           {theme.winter && <button className="toggle" aria-pressed={saved.snow} aria-label="Falling snow"
             onClick={() => save({ snow: !saved.snow })}><Icon name="snowflake" /></button>}
         </div>

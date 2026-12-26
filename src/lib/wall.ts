@@ -73,3 +73,11 @@ export function nextQuote(posts: Post[], seen: Map<number, number>): Post | unde
   if (next) seen.set(next.id, times(next) ? times(next) + 1 : Math.max(1, ...posts.map(times)))
   return next
 }
+
+/** Every message as plain text, to keep after the wall is closed. */
+export const keepsake = (wall: Wall) => [
+  wall.title || 'Party wall',
+  '',
+  ...wall.posts.map(p => `${p.name} (${new Date(p.at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}): ${p.text}`),
+  '',
+].join('\n')

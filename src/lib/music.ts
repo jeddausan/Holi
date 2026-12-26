@@ -114,3 +114,6 @@ export function hushMusic(seconds = 3.5) {
   out.gain.setTargetAtTime(QUIET, now, 0.05)
   out.gain.setTargetAtTime(LOUD, now + seconds, 0.4)
 }
+
+/** A guest's phone keeps quiet unless asked, so a room full of phones does not play out of step. */
+export const musicOn = (saved: { music: boolean; guestMusic: boolean }, guest: boolean) => (guest ? saved.guestMusic : saved.music)
