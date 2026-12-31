@@ -347,7 +347,7 @@ function Table({ game, saved, save, room }: Props & { room: Room }) {
           <span className="pot">Champion: {champions(room.past)!.names.join(' & ')} ({champions(room.past)!.wins} {champions(room.past)!.wins === 1 ? 'win' : 'wins'})</span>
           <ul>
             {[...room.past].reverse().map(p => (
-              <li key={p.round}><span>Round {p.round} · {patternById(p.pattern)?.name}</span><b>{p.winners.map(w => w.name).join(' & ')}</b></li>
+              <li key={p.round}><span>Round {p.round} · {patternById(p.pattern)?.name ?? 'Bingo'}</span><b>{p.winners.map(w => w.name).join(' & ')}</b></li>
             ))}
           </ul>
         </section>

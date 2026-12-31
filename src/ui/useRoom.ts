@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { DataConnection } from 'peerjs'
 import { cardChoices, cleanCode } from '../lib/bingo'
 import { withCoins } from '../lib/coins'
+import { current } from '../lib/patterns'
 import { joinHub, mayHello, openHub, type Link } from '../lib/net'
 import { act, addPlayer, newRoom, OWNER, readAction, readRoom, reclaimHost, setOnline, type Action, type Room } from '../lib/room'
 
@@ -115,7 +116,7 @@ export function useRoom(): Game {
     const mine = turn.current
     session.current = s
     write(s)
-    s.hub!.room = withCoins(s.hub!.room)
+    s.hub!.room = withCoins({ ...s.hub!.room, ...current(s.hub!.room) })
     setSeat(OWNER); setRoom(s.hub!.room); setStatus('connecting'); setNote('')
     for (;;) {
       try {

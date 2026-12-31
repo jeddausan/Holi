@@ -1,15 +1,22 @@
 import { expect, test } from 'vitest'
 import { cardFor } from '../src/lib/bingo'
-import { nextPattern, PATTERNS, winningCells } from '../src/lib/patterns'
+import { current, nextPattern, PATTERNS, winningCells } from '../src/lib/patterns'
 
 const card = cardFor('STAR', 12345)
 const numbers = (cells: readonly number[]) => cells.map(i => card[i % 5][Math.floor(i / 5)]).filter(n => n)
 
-test('there are 20 different patterns', () => {
-  expect(PATTERNS).toHaveLength(20)
-  expect(new Set(PATTERNS.map(p => p.id)).size).toBe(20)
-  expect(new Set(PATTERNS.map(p => p.name)).size).toBe(20)
-  expect(new Set(PATTERNS.map(p => JSON.stringify(p.masks))).size).toBe(20)
+test('there are 7 different patterns', () => {
+  expect(PATTERNS).toHaveLength(7)
+  expect(new Set(PATTERNS.map(p => p.id)).size).toBe(7)
+  expect(new Set(PATTERNS.map(p => p.name)).size).toBe(7)
+  expect(new Set(PATTERNS.map(p => JSON.stringify(p.masks))).size).toBe(7)
+})
+test('every way of winning needs only 4 or 5 numbers', () => {
+  for (const p of PATTERNS) for (const mask of p.masks) {
+    const need = mask.filter(i => i !== 12).length // the middle square is free
+    expect(need, p.id).toBeGreaterThanOrEqual(4)
+    expect(need, p.id).toBeLessThanOrEqual(5)
+  }
 })
 test('each pattern wins with exactly its squares and not with one missing', () => {
   for (const p of PATTERNS) for (const mask of p.masks) {
@@ -23,13 +30,17 @@ test('each pattern wins with exactly its squares and not with one missing', () =
   }
 })
 test('an unknown pattern never wins', () => expect(winningCells(card, card.flat(), 'nope')).toBeNull())
-test('patterns are random and none repeats until all 20 were played', () => {
+test('patterns are random and none repeats until all of them were played', () => {
   let bag: string[] = [], last = ''
   const seen: string[] = []
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 21; i++) {
     const next = nextPattern(bag, last)
     expect(next.pattern).not.toBe(last)
     seen.push(next.pattern); bag = next.bag; last = next.pattern
   }
-  for (let i = 0; i < 60; i += 20) expect(new Set(seen.slice(i, i + 20)).size).toBe(20)
+  for (let i = 0; i < 21; i += 7) expect(new Set(seen.slice(i, i + 7)).size).toBe(7)
+})
+test('a game saved with a removed pattern can still be won', () => {
+  expect(current({ pattern: 'full', bag: ['two', 'corners'] })).toEqual({ pattern: 'line', bag: ['corners'] })
+  expect(current({ pattern: 'stamp', bag: [] })).toEqual({ pattern: 'stamp', bag: [] })
 })

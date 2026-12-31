@@ -11,32 +11,19 @@ const lines = [
   five.map(i => i * 6),
   five.map(i => i * 4 + 4),
 ]
-const twoLines = lines.flatMap((a, i) => lines.slice(i + 1).map(b => [...new Set([...a, ...b])]))
 const stamps = [0, 3, 15, 18].map(i => [i, i + 1, i + 5, i + 6])
 
 const p = (id: string, name: string, how: string, masks: number[][]): Pattern => ({ id, name, how, masks })
 
+// Each needs only 4 or 5 numbers, so a round is quick.
 export const PATTERNS: Pattern[] = [
   p('line', 'One line', 'Five in a row: down, across or corner to corner.', lines),
-  p('two', 'Two lines', 'Any two full lines. They may cross.', twoLines),
   p('corners', 'Four corners', 'The four corner numbers.', picture('#...#/...../...../...../#...#')),
   p('stamp', 'Postage stamp', 'A block of 2 by 2 in any corner.', stamps),
-  p('x', 'Letter X', 'Both lines from corner to corner.', picture('#...#/.#.#./..#../.#.#./#...#')),
-  p('plus', 'Plus sign', 'The middle row and the middle column.', picture('..#../..#../#####/..#../..#..')),
-  p('t', 'Letter T', 'The top row and the middle column.', picture('#####/..#../..#../..#../..#..')),
-  p('l', 'Letter L', 'The left column and the bottom row.', picture('#..../#..../#..../#..../#####')),
-  p('u', 'Letter U', 'Both sides and the bottom row.', picture('#...#/#...#/#...#/#...#/#####')),
-  p('h', 'Letter H', 'Both sides and the middle row.', picture('#...#/#...#/#####/#...#/#...#')),
-  p('i', 'Letter I', 'Top row, middle column and bottom row.', picture('#####/..#../..#../..#../#####')),
-  p('z', 'Letter Z', 'Top row, a slant and the bottom row.', picture('#####/...#./..#../.#.../#####')),
-  p('n', 'Letter N', 'Both sides and the slant between them.', picture('#...#/##..#/#.#.#/#..##/#...#')),
-  p('e', 'Letter E', 'The left column with the top, middle and bottom rows.', picture('#####/#..../#####/#..../#####')),
-  p('frame', 'Picture frame', 'All the squares around the edge.', picture('#####/#...#/#...#/#...#/#####')),
-  p('ring', 'Small frame', 'The eight squares around the middle.', picture('...../.###./.#.#./.###./.....')),
-  p('diamond', 'Diamond', 'A diamond shape.', picture('..#../.#.#./#...#/.#.#./..#..')),
-  p('arrow', 'Arrow', 'An arrow pointing up.', picture('..#../.###./#.#.#/..#../..#..')),
-  p('pyramid', 'Pyramid', 'One in row two, three in row three, five in row four.', picture('...../..#../.###./#####/.....')),
-  p('full', 'Full card', 'Every number on the card.', picture('#####/#####/#####/#####/#####')),
+  p('kite', 'Small diamond', 'The four squares touching the middle.', picture('...../..#../.#.#./..#../.....')),
+  p('kiss', 'Small X', 'The four squares slanting from the middle.', picture('...../.#.#./...../.#.#./.....')),
+  p('points', 'Big diamond', 'The middle square of each side.', picture('..#../...../#...#/...../..#..')),
+  p('v', 'Letter V', 'The top corners and a slant down to the middle.', picture('#...#/.#.#./..#../...../.....')),
 ]
 
 export const patternById = (id: string) => PATTERNS.find(x => x.id === id)
@@ -52,6 +39,10 @@ export function toGo(card: number[][], marked: readonly number[], id: string): n
   const have = new Set([0, ...marked])
   return Math.min(25, ...(patternById(id)?.masks ?? []).map(mask => mask.filter(i => !have.has(card[i % 5][Math.floor(i / 5)])).length))
 }
+
+/** A game saved before a pattern was removed moves to patterns that still exist. */
+export const current = (game: { pattern: string; bag: string[] }) =>
+  ({ pattern: patternById(game.pattern) ? game.pattern : 'line', bag: game.bag.filter(id => patternById(id)) })
 
 /** Draws from a bag of all patterns, so none comes back until each was played. */
 export function nextPattern(bag: readonly string[], last: string, rand: Rand = Math.random): { pattern: string; bag: string[] } {
