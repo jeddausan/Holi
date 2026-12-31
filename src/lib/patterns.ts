@@ -16,14 +16,19 @@ const stamps = [0, 3, 15, 18].map(i => [i, i + 1, i + 5, i + 6])
 const p = (id: string, name: string, how: string, masks: number[][]): Pattern => ({ id, name, how, masks })
 
 // Each needs only 4 or 5 numbers, so a round is quick.
+// Letters and shapes that need only 4 or 5 numbers, so a round is quick.
 export const PATTERNS: Pattern[] = [
   p('line', 'One line', 'Five in a row: down, across or corner to corner.', lines),
-  p('corners', 'Four corners', 'The four corner numbers.', picture('#...#/...../...../...../#...#')),
-  p('stamp', 'Postage stamp', 'A block of 2 by 2 in any corner.', stamps),
-  p('kite', 'Small diamond', 'The four squares touching the middle.', picture('...../..#../.#.#./..#../.....')),
-  p('kiss', 'Small X', 'The four squares slanting from the middle.', picture('...../.#.#./...../.#.#./.....')),
-  p('points', 'Big diamond', 'The middle square of each side.', picture('..#../...../#...#/...../..#..')),
+  p('smalll', 'Letter L', 'A small L around the middle.', picture('...../.#.../.#.../.###./.....')),
+  p('smallt', 'Letter T', 'A small T around the middle.', picture('...../.###./..#../..#../.....')),
   p('v', 'Letter V', 'The top corners and a slant down to the middle.', picture('#...#/.#.#./..#../...../.....')),
+  p('smallx', 'Letter X', 'A small X around the middle.', picture('...../.#.#./..#../.#.#./.....')),
+  p('y', 'Letter Y', 'Two arms to the middle, then straight down.', picture('...../.#.#./..#../..#../..#..')),
+  p('kite', 'Plus sign', 'The four squares touching the middle.', picture('...../..#../.###./..#../.....')),
+  p('stamp', 'Small square', 'A block of 2 by 2 in any corner.', stamps),
+  p('corners', 'Big square', 'The four corner numbers.', picture('#...#/...../...../...../#...#')),
+  p('points', 'Big diamond', 'The middle square of each side.', picture('..#../...../#...#/...../..#..')),
+  p('arrowhead', 'Arrowhead', 'A point at the top, opening to both sides.', picture('..#../.#.#./#...#/...../.....')),
 ]
 
 export const patternById = (id: string) => PATTERNS.find(x => x.id === id)
